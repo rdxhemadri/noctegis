@@ -90,11 +90,11 @@ The full walkthrough, policy reference, broker protocol, and limitations are in 
 
 ## Help wanted
 
-Soteria is currently maintained by one person and is looking for co-maintainers, security reviewers, domain experts, and hardware testers. You do not need to be a cryptography expert to help — threat-model review, docs, test cases, and reproducible-build checks are just as valuable.
+Soteria is currently maintained by one person and is looking for co-maintainers, security reviewers, domain experts, and hardware testers. You do not need to be a cryptography expert to help — threat-model review, docs, test cases, and reproducible-build checks are just as valuable. See the [call for co-maintainers and security reviewers](https://github.com/rdxhemadri/soteria/issues/5).
 
-- **Hardware testing:** TPM 2.0, AMD SEV-SNP, Intel TDX, ARM CCA, mobile/Android, OT/SCADA testbeds, and non-x86 Linux. The maintainer only has one Linux laptop, so these need community testers before their phases start. See the pinned hardware-testing issue.
+- **Hardware testing:** TPM 2.0, AMD SEV-SNP, Intel TDX, ARM CCA, mobile/Android, OT/SCADA testbeds, banking/HSM testbeds, microVM hosts, and non-x86 Linux. The maintainer only has one Linux laptop, so these need community testers before their phases start. See the pinned [hardware-testing issue](https://github.com/rdxhemadri/soteria/issues/4).
 - **Engineering:** kernel/runtime decoy delivery (eBPF/namespaces), kernel-wide egress enforcement, TLS inspection design, Firecracker/Wasm sandbox backend, PQC, formal verification for OT rules.
-- **Everything else:** read [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labeled `help wanted` or `good first issue`, or open a Discussion with a proposal.
+- **Everything else:** read [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labeled `help wanted` or `good first issue`, or open a [Discussion](https://github.com/rdxhemadri/soteria/discussions) with a proposal.
 
 No CLA is required; contributions are accepted under the Apache-2.0 license with a DCO sign-off. Security reports go through [private vulnerability reporting](SECURITY.md), never public issues.
 
