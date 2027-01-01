@@ -127,7 +127,9 @@ HTTP_PROXY=http://127.0.0.1:8787 HTTPS_PROXY=http://127.0.0.1:8787 your-app
 
 The proxy binds loopback only. `--allow-non-loopback` is required to bind any other
 address and is dangerous: Phase 1 has no proxy authentication, so it would be an open
-proxy.
+proxy. At most `proxy.max_connections` (default 256) clients are served at once;
+additional connections receive `503 Service Unavailable` with `Retry-After: 1` rather
+than spawning more threads.
 
 **Plain HTTP** (`GET http://host/path HTTP/1.1` or origin-form with a `Host` header):
 
@@ -360,7 +362,7 @@ tool-call mediation are Phase 3.
 ```json
 {
   "version": 1,
-  "proxy": { "listen": "127.0.0.1:8787" },
+  "proxy": { "listen": "127.0.0.1:8787", "max_connections": 256 },
   "egress": {
     "default_action": "allow",
     "block_telemetry": true,
@@ -380,6 +382,7 @@ tool-call mediation are Phase 3.
 | --- | --- | --- |
 | `version` | `1` | Must equal `1` |
 | `proxy.listen` | `127.0.0.1:8787` | Valid `IP:port`; non-loopback still requires `--allow-non-loopback` at serve time |
+| `proxy.max_connections` | `256` | 1 – 4096 concurrent client connections; excess connections get `503` with `Retry-After: 1` |
 | `egress.default_action` | `allow` | `allow` or `deny` |
 | `egress.block_telemetry` | `true` | Block the built-in telemetry catalog |
 | `egress.allow` | `[]` | Domain patterns; override the telemetry catalog |

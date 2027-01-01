@@ -8,7 +8,7 @@
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -35,6 +35,18 @@ pub struct ProxyServer {
     home: NoctegisHome,
     block_secrets: bool,
     max_body_bytes: usize,
+    max_connections: usize,
+}
+
+/// Decrements the in-flight connection counter even if a handler panics.
+struct ConnectionSlot {
+    in_flight: Arc<AtomicUsize>,
+}
+
+impl Drop for ConnectionSlot {
+    fn drop(&mut self) {
+        self.in_flight.fetch_sub(1, Ordering::AcqRel);
+    }
 }
 
 impl ProxyServer {
@@ -51,6 +63,7 @@ impl ProxyServer {
             home,
             block_secrets: policy.dlp.block_secrets,
             max_body_bytes: policy.dlp.max_inspect_body_bytes,
+            max_connections: policy.proxy.max_connections,
         })
     }
 
@@ -60,17 +73,29 @@ impl ProxyServer {
             .map_err(|e| Error::Proxy(format!("cannot read listener address: {e}")))
     }
 
-    /// Accept connections until `shutdown` is set. Each connection is handled
-    /// on its own thread.
+    /// Accept connections until `shutdown` is set. Each admitted connection is
+    /// handled on its own thread, up to `proxy.max_connections`.
     pub fn serve(self, shutdown: Arc<AtomicBool>) -> Result<()> {
+        let in_flight = Arc::new(AtomicUsize::new(0));
         while !shutdown.load(Ordering::Relaxed) {
             match self.listener.accept() {
                 Ok((stream, _peer)) => {
+                    // Reserve a slot before spawning; over-capacity clients get
+                    // a fast 503 instead of an unbounded thread/fd allocation.
+                    if in_flight.fetch_add(1, Ordering::AcqRel) >= self.max_connections {
+                        in_flight.fetch_sub(1, Ordering::AcqRel);
+                        reject_overloaded(stream);
+                        continue;
+                    }
+                    let slot = ConnectionSlot {
+                        in_flight: Arc::clone(&in_flight),
+                    };
                     let engine = self.engine.clone();
                     let home = self.home.clone();
                     let block_secrets = self.block_secrets;
                     let max_body_bytes = self.max_body_bytes;
                     thread::spawn(move || {
+                        let _slot = slot;
                         let _ = handle_connection(
                             stream,
                             &engine,
@@ -89,6 +114,19 @@ impl ProxyServer {
         }
         Ok(())
     }
+}
+
+/// Answer an over-capacity client without spawning another thread.
+fn reject_overloaded(mut stream: TcpStream) {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
+    let _ = respond(
+        &mut stream,
+        "503 Service Unavailable",
+        "Proxy connection limit reached; retry shortly.\n",
+        &[("Retry-After", "1")],
+    );
+    let _ = stream.shutdown(Shutdown::Both);
 }
 
 fn handle_connection(
