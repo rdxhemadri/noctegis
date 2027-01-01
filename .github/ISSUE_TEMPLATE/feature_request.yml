@@ -1,12 +1,12 @@
 name: Feature or design proposal
-description: Suggest an improvement, new capability, or RFC topic for Soteria
+description: Suggest an improvement, new capability, or RFC topic for Noctegis
 title: "proposal: "
 labels: ["enhancement", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        For large architecture, cryptography, or security-claim changes, read [RFC-0001](https://github.com/rdxhemadri/soteria/blob/main/docs/rfc/0001-architecture-and-threat-model.md) and [ROADMAP.md](https://github.com/rdxhemadri/soteria/blob/main/ROADMAP.md) first. Consider opening a Discussion for early ideas.
+        For large architecture, cryptography, or security-claim changes, read [RFC-0001](https://github.com/rdxhemadri/noctegis/blob/main/docs/rfc/0001-architecture-and-threat-model.md) and [ROADMAP.md](https://github.com/rdxhemadri/noctegis/blob/main/ROADMAP.md) first. Consider opening a Discussion for early ideas.
   - type: textarea
     id: problem
     attributes:
@@ -66,5 +66,5 @@ body:
       options:
         - label: I searched existing issues and Discussions.
           required: true
-        - label: I understand Soteria is pre-1.0 and design-stage items may need an RFC.
+        - label: I understand Noctegis is pre-1.0 and design-stage items may need an RFC.
           required: true

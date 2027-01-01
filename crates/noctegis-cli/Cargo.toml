@@ -1,5 +1,5 @@
 [package]
-name = "soteria-cli"
+name = "noctegis-cli"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,10 +9,10 @@ authors.workspace = true
 description.workspace = true
 
 [[bin]]
-name = "soteria"
+name = "noctegis"
 path = "src/main.rs"
 
 [dependencies]
 clap.workspace = true
 serde_json.workspace = true
-soteria-core = { path = "../soteria-core" }
+noctegis-core = { path = "../noctegis-core" }

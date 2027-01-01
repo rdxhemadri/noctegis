@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate a CycloneDX 1.5 SBOM for Soteria from cargo metadata + Cargo.lock.
+"""Generate a CycloneDX 1.5 SBOM for Noctegis from cargo metadata + Cargo.lock.
 
 The output is deterministic for a given dependency graph: component order,
 serial number, and (when SOURCE_DATE_EPOCH is set) timestamp do not depend on
 wall-clock time or the machine that generated it.
 
 Usage:
-    python3 scripts/generate-sbom.py --output dist/soteria.cdx.json
+    python3 scripts/generate-sbom.py --output dist/noctegis.cdx.json
 """
 
 from __future__ import annotations
@@ -23,9 +23,9 @@ import uuid
 from pathlib import Path
 from typing import NoReturn
 
-GENERATOR_NAME = "soteria-sbom-generator"
+GENERATOR_NAME = "noctegis-sbom-generator"
 GENERATOR_VERSION = "0.1.0"
-ROOT_PACKAGE = "soteria-cli"
+ROOT_PACKAGE = "noctegis-cli"
 
 
 def fail(message: str) -> NoReturn:
@@ -67,12 +67,12 @@ def main() -> int:
     parser.add_argument(
         "--project-dir",
         default=str(Path(__file__).resolve().parent.parent),
-        help="Soteria workspace root (default: parent of scripts/)",
+        help="Noctegis workspace root (default: parent of scripts/)",
     )
     parser.add_argument(
         "--output",
         "-o",
-        default="dist/soteria.cdx.json",
+        default="dist/noctegis.cdx.json",
         help="Output path, relative to --project-dir unless absolute",
     )
     args = parser.parse_args()
@@ -157,19 +157,19 @@ def main() -> int:
     root_component = {
         "type": "application",
         "bom-ref": root_ref,
-        "name": "soteria",
+        "name": "noctegis",
         "version": root_pkg["version"],
         "purl": root_ref,
-        "description": "Soteria — Sovereign Zero-Trust & Anti-Surveillance Security Mesh (Phase 1 endpoint CLI)",
+        "description": "Noctegis — Sovereign Zero-Trust & Anti-Surveillance Security Mesh (Phase 1 endpoint CLI)",
         "licenses": [{"license": {"id": "Apache-2.0"}}],
         "externalReferences": [
-            {"type": "vcs", "url": "https://github.com/rdxhemadri/soteria"},
-            {"type": "website", "url": "https://github.com/rdxhemadri/soteria"},
+            {"type": "vcs", "url": "https://github.com/rdxhemadri/noctegis"},
+            {"type": "website", "url": "https://github.com/rdxhemadri/noctegis"},
         ],
     }
 
     graph_digest = hashlib.sha256("\n".join(sorted(digest_material)).encode()).hexdigest()
-    serial = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/rdxhemadri/soteria/sbom/{graph_digest}")
+    serial = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/rdxhemadri/noctegis/sbom/{graph_digest}")
 
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     if epoch is not None:
@@ -199,9 +199,9 @@ def main() -> int:
             },
             "component": root_component,
             "properties": [
-                {"name": "soteria:lockfile-graph-sha256", "value": graph_digest},
+                {"name": "noctegis:lockfile-graph-sha256", "value": graph_digest},
                 {
-                    "name": "soteria:minimum-rust-version",
+                    "name": "noctegis:minimum-rust-version",
                     "value": root_pkg.get("rust_version") or "unspecified",
                 },
             ],

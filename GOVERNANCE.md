@@ -1,6 +1,6 @@
-# Soteria governance
+# Noctegis governance
 
-Soteria is currently a small volunteer project. This document describes how decisions
+Noctegis is currently a small volunteer project. This document describes how decisions
 are made **today** and how governance will grow as maintainers join. It is intentionally
 honest about the current single-maintainer bottleneck.
 
@@ -31,13 +31,22 @@ independent security reviewer. See "Becoming a maintainer" below.
   maintainer can merge their own PRs after required checks pass. As soon as a second
   maintainer joins, raise required approvals to `1` and enable CODEOWNERS review for
   security-sensitive paths.
-- **Release tags `v*`** are protected against updates and deletion.
+- **Release protection:** release tags matching `v*` are protected against updates
+  and deletion. The `release` environment only allows deployments from `v*` tags and
+  requires approval from [@rdxhemadri](https://github.com/rdxhemadri); self-review is
+  allowed while the project has a solo maintainer, and should be disabled once a
+  second maintainer joins.
 - **Actions supply chain:** workflow actions are pinned to full commit SHAs, GitHub
   Actions SHA pinning is enforced, the default `GITHUB_TOKEN` is read-only, workflows
-  cannot approve pull requests, and fork PR workflows require approval before running.
+  cannot approve pull requests, fork PR workflows require approval before running, and
+  only GitHub-owned, verified, or explicitly allowlisted actions may run.
+- **Pull-request gates:** `DCO sign-off` and `Dependency review` are required status
+  checks alongside the CI jobs. OpenSSF Scorecard runs on pushes to `main`, branch
+  protection changes, and a weekly schedule, and uploads SARIF results as an advisory
+  check.
 - **Security and quality:** secret scanning with push protection, Dependabot alerts and
-  security updates, CodeQL default setup (Actions + Rust), and private vulnerability
-  reporting are enabled.
+  security updates, CodeQL default setup (Actions, Python, and Rust), and private
+  vulnerability reporting are enabled.
 
 ## Decision process
 

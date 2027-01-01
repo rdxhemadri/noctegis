@@ -1,20 +1,20 @@
-# Soteria roadmap
+# Noctegis roadmap
 
 This roadmap lists what is shipped, what comes next, and how we will know a phase is
 finished. Architecture and threat-model rationale live in
 [RFC-0001](docs/rfc/0001-architecture-and-threat-model.md) and
-[docs/threat-model.md](docs/threat-model.md). Dates are deliberately absent: Soteria
+[docs/threat-model.md](docs/threat-model.md). Dates are deliberately absent: Noctegis
 is volunteer-maintained, and dates would be guesses.
 
 **Status legend:** Done · In progress · Planned · Research
 
 ## Phase 0 — Foundation (Done)
 
-- [x] Naming research, choice of **Soteria**, and repository rename to
-      `rdxhemadri/soteria`; conflicts recorded in [docs/NAMING.md](docs/NAMING.md).
+- [x] Naming research, choice of **Noctegis**, and repository rename to
+      `rdxhemadri/noctegis`; conflicts recorded in [docs/NAMING.md](docs/NAMING.md).
 - [x] Apache-2.0 license, README, community files, issue/PR templates, Dependabot,
       CODEOWNERS.
-- [x] Rust workspace with `soteria-core` and `soteria-cli` (`0.1.0-alpha.1`).
+- [x] Rust workspace with `noctegis-core` and `noctegis-cli` (`0.1.0-alpha.1`).
 
 ## Phase 1 — Linux endpoint MVP (Done, alpha `0.1.0-alpha.1`)
 
@@ -29,7 +29,7 @@ Shipped and tested on one Linux machine; **not externally audited**.
 - [x] Rootless agent sandbox: user + network namespaces, Landlock allowlist, cleared
       environment, rlimits, timeout + process-group kill, protected-home checks,
       fail-closed prerequisites.
-- [x] `soteria init`, `doctor`, `firewall`, `decoy`, `agent`, `audit` commands.
+- [x] `noctegis init`, `doctor`, `firewall`, `decoy`, `agent`, `audit` commands.
 - [x] 42 unit/integration tests, clippy `-D warnings`, rustfmt, MSRV 1.85 check.
 - [x] CI workflow: fmt, clippy, tests (stable + MSRV), `cargo audit`, CycloneDX SBOM,
       two-build reproducibility check.
@@ -53,7 +53,7 @@ drive Phase 2 most:
 ## Phase 2 — Endpoint hardening (Planned; next)
 
 Goal: make the endpoint controls enforceable rather than advisory for managed
-profiles, and protect the Soteria home from same-user apps.
+profiles, and protect the Noctegis home from same-user apps.
 
 ### 2.1 Key and policy isolation
 
@@ -135,7 +135,7 @@ engineers, Rust security reviewers, packaging maintainers for major distros.
 
 Goal: VM-grade containment for untrusted AI agents and verifiable node identity.
 
-- [ ] Firecracker microVM backend behind `soteria agent run` (or a subcommand) with
+- [ ] Firecracker microVM backend behind `noctegis agent run` (or a subcommand) with
       minimal device model and no ambient network.
 - [ ] WebAssembly backend for portable tools.
 - [ ] Capability/tool mediation broker (MCP/tool schema, signed tool descriptions,
@@ -165,7 +165,7 @@ runtime maintainers.
 ## Phase 4 — Financial and critical-infrastructure shields (Planned, design-stage)
 
 Goal: domain-specific protections built with co-maintainers who know these systems.
-Soteria will not ship write-path controls for safety-critical environments without
+Noctegis will not ship write-path controls for safety-critical environments without
 formal models, independent assessment, and sector certification.
 
 - [ ] Recruit banking and OT/SCADA co-maintainers and at least one testbed partner per

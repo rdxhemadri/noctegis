@@ -35,7 +35,7 @@ Other checks (SBOM, reproducible build, demo, manual tests):
 
 ## Checklist
 
-- [ ] I read [CONTRIBUTING.md](https://github.com/rdxhemadri/soteria/blob/main/CONTRIBUTING.md) and [docs/threat-model.md](https://github.com/rdxhemadri/soteria/blob/main/docs/threat-model.md).
+- [ ] I read [CONTRIBUTING.md](https://github.com/rdxhemadri/noctegis/blob/main/CONTRIBUTING.md) and [docs/threat-model.md](https://github.com/rdxhemadri/noctegis/blob/main/docs/threat-model.md).
 - [ ] Tests cover denial/failure paths as well as success paths where applicable.
 - [ ] Docs, README, CHANGELOG, and threat model are updated for behavior or claim changes.
 - [ ] No secrets, tokens, request payloads, prompts, or real decoy values are logged or added to fixtures.

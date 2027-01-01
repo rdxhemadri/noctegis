@@ -1,6 +1,6 @@
-# Contributing to Soteria
+# Contributing to Noctegis
 
-Thank you for considering a contribution. Soteria is an ambitious security project
+Thank you for considering a contribution. Noctegis is an ambitious security project
 maintained by volunteers, and it needs far more than code: threat-model review,
 hardware testing, documentation, test cases, packaging, and domain expertise in
 banking, OT/SCADA, cryptography, and privacy are all valuable.
@@ -31,13 +31,13 @@ Requirements:
 - `python3` 3.11+ (for the SBOM script) and `bash` for helper scripts.
 
 ```bash
-git clone https://github.com/rdxhemadri/soteria.git
-cd soteria
+git clone https://github.com/rdxhemadri/noctegis.git
+cd noctegis
 cargo build --locked
 cargo test --workspace --locked
 ```
 
-No root is needed. Do not run Soteria as root.
+No root is needed. Do not run Noctegis as root.
 
 ### Checks before opening a PR
 
@@ -48,7 +48,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo audit                               # optional locally; CI runs it
-python3 scripts/generate-sbom.py --output dist/soteria.cdx.json
+python3 scripts/generate-sbom.py --output dist/noctegis.cdx.json
 ./scripts/verify-reproducible-build.sh    # slow first time; builds release twice
 ./scripts/demo.sh                         # optional smoke tour
 ```
@@ -63,7 +63,7 @@ need to enable unprivileged user namespaces in consultation with your admin.
 - Rust tools live in `~/.cargo/bin` for many installations; add that to `PATH` if
   `cargo` is not found.
 - `cargo test --offline --workspace` works once dependencies are fetched.
-- `./scripts/demo.sh` uses a throwaway Soteria home and cleans it up.
+- `./scripts/demo.sh` uses a throwaway Noctegis home and cleans it up.
 
 ## Ways to contribute
 
@@ -84,7 +84,7 @@ need to enable unprivileged user namespaces in consultation with your admin.
 
 ### Adding a telemetry pattern
 
-The built-in catalog in `crates/soteria-core/src/egress.rs` is intentionally
+The built-in catalog in `crates/noctegis-core/src/egress.rs` is intentionally
 conservative. A new entry needs to be a high-confidence analytics, advertising,
 crash-reporting, or session-replay endpoint (not a general tracker list) and should
 come with a test only if it changes matching behavior. Prefer proposing user-level
@@ -117,7 +117,11 @@ come with a test only if it changes matching behavior. Prefer proposing user-lev
 
 - **DCO sign-off required.** Add `Signed-off-by: Your Name <you@example.com>` to every
   commit (`git commit -s`). This certifies you have the right to submit the work under
-  the project's license. No CLA is required.
+  the project's license. No CLA is required. The `DCO sign-off` workflow enforces this
+  on pull requests (Dependabot commits are exempt, and merge commits are not checked).
+- **Dependency review required.** Pull requests that add or change dependencies run
+  the `Dependency review` check and are blocked on known vulnerabilities of moderate
+  severity or higher; license compatibility is reviewed by maintainers.
 - **License:** all contributions are licensed under Apache-2.0. By contributing you
   agree to license your work under the same terms.
 - **Commit messages:** short imperative subject, optional body explaining why and
@@ -167,4 +171,4 @@ Open a GitHub Discussion for questions and proposals, or an issue for concrete b
 tasks. If Discussions are not yet enabled on the repository, open an issue and a
 maintainer will move it. For conduct concerns, follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-Thank you for helping make Soteria real.
+Thank you for helping make Noctegis real.

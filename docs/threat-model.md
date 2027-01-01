@@ -1,10 +1,10 @@
-# Soteria threat model
+# Noctegis threat model
 
 **Version:** 1.0 (Phase 1 alpha, `0.1.0-alpha.1`) · **Date:** 2027-01-01
 **Companion documents:** [RFC-0001](rfc/0001-architecture-and-threat-model.md) ·
 [MVP guide](MVP.md) · [Security policy](../SECURITY.md)
 
-This document describes what Soteria is trying to protect, who it is protecting it
+This document describes what Noctegis is trying to protect, who it is protecting it
 from, where trust boundaries lie, and — most importantly — **what the current code
 does not protect against**. It is a living document. Threat-model review, missing
 abuse cases, and corrections are welcome as issues or Discussions; suspected
@@ -36,14 +36,14 @@ adversary-centric review (who could attempt it and with what access).
    unprivileged user namespaces work as documented by the kernel.
 2. The operating system enforces normal Unix permissions and process isolation. The
    user's login account is not already compromised by malware, and the user is not
-   running Soteria as root.
-3. The Soteria binary was built from this source or obtained from a trusted build
+   running Noctegis as root.
+3. The Noctegis binary was built from this source or obtained from a trusted build
    matching the published SBOM/reproducibility check.
 4. For HTTPS, the *client application* correctly validates the upstream server's TLS
-   certificate. Soteria's Phase 1 CONNECT tunnel does not add or weaken TLS endpoint
+   certificate. Noctegis's Phase 1 CONNECT tunnel does not add or weaken TLS endpoint
    authentication; it relays bytes.
-5. The user reviews policy, read-only grants, and workspace contents. Soteria does not
-   know which files are sensitive beyond the Soteria home.
+5. The user reviews policy, read-only grants, and workspace contents. Noctegis does not
+   know which files are sensitive beyond the Noctegis home.
 
 **Validation status:** the Phase 1 code passes 42 unit/integration tests, clippy with
 warnings denied, and a local reproducible-build check. It has **not** been externally
@@ -53,7 +53,7 @@ audited, fuzzed, or formally verified.
 
 | ID | Asset | Why it matters |
 | --- | --- | --- |
-| AS-1 | `master.key` (256-bit decoy master key) | Whoever holds it can derive every decoy identity for every app and epoch, linking what Soteria tries to unlink |
+| AS-1 | `master.key` (256-bit decoy master key) | Whoever holds it can derive every decoy identity for every app and epoch, linking what Noctegis tries to unlink |
 | AS-2 | Integrity of issued decoys (per-app isolation, rotation, unpredictability) | Decoys are only useful if apps cannot correlate them across apps/epochs or predict them without the key |
 | AS-3 | Policy and configuration (`policy.json`) | Controls what traffic is allowed and how sandboxed runs behave |
 | AS-4 | User payloads and secrets traversing the proxy | Credentials and personal data must not leak to telemetry endpoints or into logs |
@@ -71,7 +71,7 @@ audited, fuzzed, or formally verified.
                                          │
         TB1: local process / loopback sockets / env proxy settings / CLI args
                                          ▼
-   ┌─────────────────────────────── Soteria (same Unix user) ───────────────────────────────┐
+   ┌─────────────────────────────── Noctegis (same Unix user) ───────────────────────────────┐
    │  CLI  ──►  policy engine  ──►  HTTP/CONNECT proxy  ──►  DLP scan  ──►  audit append     │
    │   │               │                    │                               │               │
    │   │               └── policy.json      │                               ▼               │
@@ -83,19 +83,19 @@ audited, fuzzed, or formally verified.
                                            ▼
                          upstream servers, local services, network attackers
 
-   TB3: OS permissions between Soteria home (0700/0600) and other local users
+   TB3: OS permissions between Noctegis home (0700/0600) and other local users
    TB4: kernel boundary of the sandbox (user+net namespaces, Landlock, rlimits)
    TB5: build/release pipeline → user's binary (dependencies, CI, GitHub, crates.io)
-   TB6 (later): Soteria node ↔ remote attestation verifier / mesh peers / OT network
+   TB6 (later): Noctegis node ↔ remote attestation verifier / mesh peers / OT network
 ```
 
 ### Boundary descriptions
 
 | Boundary | What crosses it | Controls in Phase 1 |
 | --- | --- | --- |
-| **TB1 — app ↔ Soteria** | HTTP requests to the loopback proxy; JSON decoy requests on a Unix socket; CLI arguments; sandbox command and its stdio | Loopback-only bind by default; proxy has no authentication; broker socket mode `0600` inside a `0700` home; app names and JSON validated; strict request parsing |
-| **TB2 — Soteria ↔ network/upstreams** | Hostnames/ports, plain HTTP request lines/headers/bodies (inspected), TLS ciphertext via CONNECT (not inspected) | Egress policy by hostname; DLP and size limits on plain HTTP only; timeouts; upstream TLS is end-to-end with the client, not intercepted |
-| **TB3 — user ↔ Soteria home** | `policy.json`, `master.key`, `audit.jsonl`, `decoy.sock` | Home created `0700`; key and audit and socket `0600`; unknown policy fields rejected. **Same-user processes and root can read them.** |
+| **TB1 — app ↔ Noctegis** | HTTP requests to the loopback proxy; JSON decoy requests on a Unix socket; CLI arguments; sandbox command and its stdio | Loopback-only bind by default; proxy has no authentication; broker socket mode `0600` inside a `0700` home; app names and JSON validated; strict request parsing |
+| **TB2 — Noctegis ↔ network/upstreams** | Hostnames/ports, plain HTTP request lines/headers/bodies (inspected), TLS ciphertext via CONNECT (not inspected) | Egress policy by hostname; DLP and size limits on plain HTTP only; timeouts; upstream TLS is end-to-end with the client, not intercepted |
+| **TB3 — user ↔ Noctegis home** | `policy.json`, `master.key`, `audit.jsonl`, `decoy.sock` | Home created `0700`; key and audit and socket `0600`; unknown policy fields rejected. **Same-user processes and root can read them.** |
 | **TB4 — sandboxed agent ↔ host** | Syscalls, filesystem, environment, network, signals, process lifetime | New user + network namespace; Landlock allowlist (hard requirement); cleared environment; private `HOME`/`TMPDIR`; rlimits; timeout + process-group kill; protected-home checks; fail closed |
 | **TB5 — build/release ↔ user** | Source, dependencies, CI actions, binary, SBOM, reproducible hash | `Cargo.lock` + `--locked`; minimal dependencies; CI fmt/clippy/tests/audit; CycloneDX SBOM; reproducible build script. **No signed releases yet.** |
 | **TB6 — later mesh/attestation/OT boundaries** | Attestation quotes, PQC keys, threat-intel proofs, OT protocol commands, banking data | Not implemented; design requirements in RFC-0001 §8–10 |
@@ -104,23 +104,23 @@ audited, fuzzed, or formally verified.
 
 | Data | Where it exists | Retention | Protection / notes |
 | --- | --- | --- | --- |
-| Plain-HTTP request line, headers, body | In proxy memory during inspection; forwarded to upstream | Transient (not persisted by Soteria) | Scanned for secrets; never written to audit; upstream and network observers can see it |
+| Plain-HTTP request line, headers, body | In proxy memory during inspection; forwarded to upstream | Transient (not persisted by Noctegis) | Scanned for secrets; never written to audit; upstream and network observers can see it |
 | HTTPS payload | Opaque relay through proxy | Transient | Not inspected; proxy sees target host:port only |
 | Egress audit event | `audit.jsonl` | Until user deletes or rotates the file; no built-in rotation | Host:port, method/CONNECT, allow/deny, reason code (rule name or DLP rule names), timestamp; file `0600` |
 | Decoy request metadata | `audit.jsonl` | Same as above | App name and kind/bundle reason; **not** decoy values |
-| Decoy values | Returned on stdout (CLI) or Unix socket (broker); derived on demand from key | Not stored by Soteria | Caller is responsible for not logging them; `audit.jsonl` never contains them |
+| Decoy values | Returned on stdout (CLI) or Unix socket (broker); derived on demand from key | Not stored by Noctegis | Caller is responsible for not logging them; `audit.jsonl` never contains them |
 | `master.key` | `<home>/master.key` (`0600`); loaded into process memory | Until `init --force` rotates it | No TPM sealing, no memory zeroization, no HSM; same-user apps can read the file |
 | `policy.json` | `<home>/policy.json` | Until user edits | Parsed with `deny_unknown_fields`; validated |
 | Agent command, arguments, stdio, workspace | Child process and `<home>/workspace` (or `--workdir`) | Workspace persists; audit stores program basename + outcome only | Arguments may contain secrets visible to the child; workspace is caller-owned plain files |
-| Agent read-only grants | Passed to Landlock rules | Per run | Exposes everything under each grant; grants containing the Soteria home are refused |
-| Build metadata / SBOM | `dist/soteria.cdx.json`, CI artifacts | Release artifact | Lists dependencies, licenses, hashes; no secrets |
+| Agent read-only grants | Passed to Landlock rules | Per run | Exposes everything under each grant; grants containing the Noctegis home are refused |
+| Build metadata / SBOM | `dist/noctegis.cdx.json`, CI artifacts | Release artifact | Lists dependencies, licenses, hashes; no secrets |
 
 ## 4. Adversaries
 
 | ID | Adversary | Capabilities assumed | Not assumed |
 | --- | --- | --- | --- |
-| **A1** | Adtech/analytics/telemetry SDK or service | Ships code in apps, operates collection endpoints, uses evolving domains/CNAMEs/IP literals | Controls the OS, kernel, or Soteria's policy |
-| **A2** | Malicious or compromised app / browser extension | Runs as the user, ignores proxy settings, can open raw sockets, read any file the user can read (including Soteria home unless isolated), ask the broker for decoys under any app name | Root, kernel compromise |
+| **A1** | Adtech/analytics/telemetry SDK or service | Ships code in apps, operates collection endpoints, uses evolving domains/CNAMEs/IP literals | Controls the OS, kernel, or Noctegis's policy |
+| **A2** | Malicious or compromised app / browser extension | Runs as the user, ignores proxy settings, can open raw sockets, read any file the user can read (including Noctegis home unless isolated), ask the broker for decoys under any app name | Root, kernel compromise |
 | **A3** | Other local user / unprivileged local attacker | Can connect to loopback ports, list processes, read world-readable files; cannot read `0700` dirs or `0600` files | Root, same user account |
 | **A4** | Network attacker / ISP / on-path observer | Observe, block, or modify plaintext HTTP; observe DNS/SNI; cannot break correctly validated TLS | Breaking TLS cryptography, compromising upstream server |
 | **A5** | Malicious or hijacked AI agent / prompt injection / poisoned tool or model | Controls the command and arguments executed inside the sandbox, files it can write in the workspace, and data it can read from granted paths; may try to escape, persist, or exhaust resources | Escaping Landlock or the empty network namespace without a kernel vulnerability |
@@ -129,11 +129,11 @@ audited, fuzzed, or formally verified.
 | **A8** | Coercive or physical adversary | Demands data or keys, seizes the device | Out of scope; no duress, secure erase, or hardware anti-tamper claims |
 | **A9** | Honest-but-curious cloud or AI provider | Operates APIs and telemetry, wants prompts/data/identifiers | Not applicable to sandboxed offline runs; Phase 1 has no cloud components |
 
-**Important A2 caveat:** because Soteria runs as the same Unix user as the apps it
+**Important A2 caveat:** because Noctegis runs as the same Unix user as the apps it
 protects, a malicious app (A2) can read `master.key`, edit `policy.json`, delete
 `audit.jsonl`, or bind a fake broker when the real one is not running. Phase 1's decoy
 and audit guarantees hold against **A1/A3/A4-style adversaries and cooperative apps**,
-not against same-user malware. Isolating Soteria's key and policy from same-user apps
+not against same-user malware. Isolating Noctegis's key and policy from same-user apps
 (TPM sealing, broker with peer credentials, namespaced per-app views) is a Phase 2
 priority called out in RFC-0001 §5.3, §6.3, and §10.3.
 
@@ -169,7 +169,7 @@ priority called out in RFC-0001 §5.3, §6.3, and §10.3.
 | T-DC-05 | Decoy values leak into audit log or responses | — | AS-5 | **Mitigated** | Audit records app + kind/reason only; tests scan the audit log for every bundle field; broker error messages do not include values |
 | T-DC-06 | Another local user or process impersonates the broker / connects to the socket | A3 | AS-1/AS-2, TB1 | **Partial** | Socket is `0600` inside the home; socket path refuses to overwrite non-sockets; JSON schema validated, 8 KiB request cap, 2 s timeouts. No peer-credential check; a same-user process can race or bind its own socket when the broker is stopped (A2 caveat) |
 | T-DC-07 | App name injection / oversized input / malformed JSON targets the broker or audit log | A2/A3 | AS-5, availability | **Mitigated** (local scope) | App names restricted to 1–128 bytes of `[A-Za-z0-9._@-]`; unknown fields rejected; invalid input audited with fixed labels; single-threaded handling means a slow client can delay others up to 2 s (same-user DoS only) |
-| T-DC-08 | Decoys correlate through channels Soteria does not control (IP address, TLS fingerprints, timing, browser fingerprint surfaces beyond the seed) | A1/A4 | AS-2 | **Out of scope (Phase 1)** | Decoy derivation only controls the values it issues. Full anti-fingerprinting requires Phase 2 browser/runtime integration and network-level protections; canvas seed is a building block, not a spoofed canvas |
+| T-DC-08 | Decoys correlate through channels Noctegis does not control (IP address, TLS fingerprints, timing, browser fingerprint surfaces beyond the seed) | A1/A4 | AS-2 | **Out of scope (Phase 1)** | Decoy derivation only controls the values it issues. Full anti-fingerprinting requires Phase 2 browser/runtime integration and network-level protections; canvas seed is a building block, not a spoofed canvas |
 | T-DC-09 | Weak key randomness or fork-safety | — | AS-1 | **Mitigated** (design) | `/dev/urandom` via `read_exact`; no userspace PRNG; no per-process state that forks could reuse; epoched HMAC is stateless |
 | T-DC-10 | Decoy keystream reuse across kinds (same bytes used for MAC and UUID, etc.) | A1 | AS-2 | **Mitigated** | Each kind is a separate HMAC input; unit test asserts MAC and UUID derivations differ for the same app/epoch |
 
@@ -177,18 +177,18 @@ priority called out in RFC-0001 §5.3, §6.3, and §10.3.
 
 | ID | Threat | Adversary | Asset / boundary | Status | Mitigation / remaining gap |
 | --- | --- | --- | --- | --- | --- |
-| T-SB-01 | Sandboxed agent reads host files outside its workspace (SSH keys, documents, `/etc/shadow`, Soteria home) | A5 | AS-6, TB4 | **Mitigated** (kernel-enforced within Landlock's model) | Landlock allowlist with `HardRequirement`: read-only runtime paths + explicit grants; write only workspace; canonicalization before rules; tests confirm `/etc/hostname`, outside files, and `master.key` are denied. Runtime paths (`/usr`, selected `/etc` files such as `passwd`/`group`, CA certs) remain readable by design. A kernel vulnerability could bypass Landlock (see T-SB-05) |
+| T-SB-01 | Sandboxed agent reads host files outside its workspace (SSH keys, documents, `/etc/shadow`, Noctegis home) | A5 | AS-6, TB4 | **Mitigated** (kernel-enforced within Landlock's model) | Landlock allowlist with `HardRequirement`: read-only runtime paths + explicit grants; write only workspace; canonicalization before rules; tests confirm `/etc/hostname`, outside files, and `master.key` are denied. Runtime paths (`/usr`, selected `/etc` files such as `passwd`/`group`, CA certs) remain readable by design. A kernel vulnerability could bypass Landlock (see T-SB-05) |
 | T-SB-02 | Sandboxed agent reaches the network (exfiltration, C2, localhost services) | A5 | AS-6, TB4 | **Mitigated** (kernel-enforced) | Command starts in a new user + network namespace with no interfaces up (loopback down); no DNS, no route; test executes a TCP connect attempt and confirms failure; fails closed if namespaces cannot be created. Kernel bugs excepted |
 | T-SB-03 | Sandboxed agent writes or modifies files outside workspace | A5 | AS-6 | **Mitigated** | Landlock read-write access only on the workspace subtree (plus `/dev/null`); `TMPDIR`/XDG dirs are inside workspace (tests confirm they are created there); `RLIMIT_FSIZE` caps each file at 256 MiB |
 | T-SB-04 | Environment secrets (API keys, tokens, SSH agent sockets) inherited by the agent | A5 | AS-6 | **Mitigated** | `env_clear()` then fixed `HOME`, `TMPDIR`, XDG dirs, `PATH`, `LANG`; no parent env passed; no `SSH_AUTH_SOCK`; arguments are caller-supplied by design |
 | T-SB-05 | Sandbox escape via kernel vulnerability or side channel (shared kernel; no VM boundary) | A5/A7 | AS-6 | **Not yet / known limitation** | This is a process sandbox, not a virtual machine. No seccomp filter, no microVM; host kernel must be patched. Firecracker microVM and Wasm backends are Phase 3; do not run untrusted hostile code in Phase 1 and call it contained against a nation-state |
-| T-SB-06 | Timeout bypass: child detaches from its process group (`setsid`) and keeps running after Soteria reports timeout | A5 | AS-6, availability | **Partial** | Timeout sends `SIGKILL` to the process group (`kill(-pid)`); a child that creates a new session/process group can survive. It still has no network and is still under Landlock, but it can consume CPU/memory/disk until the caller removes it. Planned: cgroup v2 kill and PID namespace in Phase 2/3 |
+| T-SB-06 | Timeout bypass: child detaches from its process group (`setsid`) and keeps running after Noctegis reports timeout | A5 | AS-6, availability | **Partial** | Timeout sends `SIGKILL` to the process group (`kill(-pid)`); a child that creates a new session/process group can survive. It still has no network and is still under Landlock, but it can consume CPU/memory/disk until the caller removes it. Planned: cgroup v2 kill and PID namespace in Phase 2/3 |
 | T-SB-07 | Resource exhaustion: memory bomb, fork bomb, disk fill, file-descriptor exhaustion | A5 | Availability | **Partial** | Limits: `RLIMIT_CPU` (timeout+5 s), `RLIMIT_CORE=0`, `RLIMIT_NOFILE=256`, `RLIMIT_FSIZE=256 MiB`, wall-clock timeout. No memory (`RLIMIT_AS`), process count (`RLIMIT_NPROC`), cgroup accounting, or workspace total quota; fork bombs can affect the user's session before timeout |
-| T-SB-08 | Misconfiguration exposes the Soteria home or `/` through workspace or read-only grants | User error / A5 | AS-1/AS-3/AS-6 | **Mitigated** (checked cases) | Workdir `/` rejected; workdir containing the protected home rejected; read-only grant `/` rejected; read-only grant containing the protected home rejected (tests cover ancestor, home itself, and workdir containing home). Symlinks resolved via `canonicalize` before these checks. A grant of another sensitive directory is still honored — the user explicitly chose it |
-| T-SB-09 | Sensitive data leaks through stdio, arguments, or allowed files | A5 | AS-4/AS-7 | **Partial** | Stdio is inherited by design so the agent can do useful work; whatever the agent can read from its workspace/grants (or receives in argv) can appear in its output, which the caller may log or forward. Soteria does not redact agent output or arguments. Audit logs only program basename and outcome |
+| T-SB-08 | Misconfiguration exposes the Noctegis home or `/` through workspace or read-only grants | User error / A5 | AS-1/AS-3/AS-6 | **Mitigated** (checked cases) | Workdir `/` rejected; workdir containing the protected home rejected; read-only grant `/` rejected; read-only grant containing the protected home rejected (tests cover ancestor, home itself, and workdir containing home). Symlinks resolved via `canonicalize` before these checks. A grant of another sensitive directory is still honored — the user explicitly chose it |
+| T-SB-09 | Sensitive data leaks through stdio, arguments, or allowed files | A5 | AS-4/AS-7 | **Partial** | Stdio is inherited by design so the agent can do useful work; whatever the agent can read from its workspace/grants (or receives in argv) can appear in its output, which the caller may log or forward. Noctegis does not redact agent output or arguments. Audit logs only program basename and outcome |
 | T-SB-10 | Sandbox silently degrades (old kernel, Landlock best-effort, disabled user namespaces) and runs unconfined | A4/A6 | AS-6 | **Mitigated** | `CompatLevel::HardRequirement`, Landlock ABI v1, and explicit `FullyEnforced + no_new_privs` check after `restrict_self`; setup errors abort `exec`; `doctor` self-test surfaces missing prerequisites |
 | T-SB-11 | Agent appears as root inside the userns and exploits setuid/capability assumptions | A5 | AS-6 | **Mitigated** (design) | UID/GID mapping maps caller to namespace root only; no capabilities in the initial namespace; `no_new_privs` is set by Landlock; setuid binaries remain confined by Landlock and the mount view. Some tools behave differently when `euid == 0` (cosmetic/functional caveat, not host privilege) |
-| T-SB-12 | Soteria home is exposed through a read-only path that is a parent created by a race or bind mount | A5 | AS-1 | **Partial / assumption** | Rules are built before `exec` and Landlock binds to opened inodes; no mount namespace is created and the caller must not pass the home. Host mounts under granted paths are visible read-only, as Unix semantics imply; root-owned mounts are outside the threat model |
+| T-SB-12 | Noctegis home is exposed through a read-only path that is a parent created by a race or bind mount | A5 | AS-1 | **Partial / assumption** | Rules are built before `exec` and Landlock binds to opened inodes; no mount namespace is created and the caller must not pass the home. Host mounts under granted paths are visible read-only, as Unix semantics imply; root-owned mounts are outside the threat model |
 
 ### 5.4 Home, policy, CLI, and audit
 
@@ -233,13 +233,13 @@ architecture plan accounts for them before code is written; see RFC-0001 §6–1
 
 1. **Same-user malware and root win.** A malicious process running as your user can
    read `master.key`, change `policy.json`, delete the audit log, or bypass the proxy
-   entirely. Soteria Phase 1 does not isolate itself from other processes of the same
-   user (no TPM sealing, no per-app namespaces for Soteria itself).
+   entirely. Noctegis Phase 1 does not isolate itself from other processes of the same
+   user (no TPM sealing, no per-app namespaces for Noctegis itself).
 2. **The firewall is cooperative.** Only apps that honor the proxy are filtered. No
    kernel-wide enforcement, DNS filtering, QUIC handling, or TLS interception exists.
 3. **HTTPS is opaque.** Secret exfiltration over CONNECT is not detected.
 4. **Decoys are only issued, not injected.** Until Phase 2 hooks exist, an app that
-   doesn't ask Soteria still sees the real machine identifiers.
+   doesn't ask Noctegis still sees the real machine identifiers.
 5. **The sandbox is a process boundary, not a VM.** Shared kernel, no seccomp, no
    memory limit, no cgroup kill; a detached daemon can outlive the timeout.
 6. **The audit log is not evidence-grade.** It is metadata-only, unsigned, local,
@@ -269,8 +269,8 @@ architecture plan accounts for them before code is written; see RFC-0001 §6–1
    with the telemetry catalog enabled for usability?
 2. How should Phase 2 protect `master.key` and policy from same-user apps on machines
    without a TPM? (Per-user broker with peer credential checks, per-app namespaces,
-   Landlock around Soteria itself, or a helper daemon?)
-3. Is an opt-in local TLS inspection mode acceptable, or should Soteria rely on
+   Landlock around Noctegis itself, or a helper daemon?)
+3. Is an opt-in local TLS inspection mode acceptable, or should Noctegis rely on
    browser-level policies and an explicit deny-by-default CONNECT host allowlist?
 4. Which kernel enforcement mechanism is most deployable across distributions:
    eBPF LSM/cgroup hooks, nftables redirects, or both? How should it fail if eBPF is

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use thiserror::Error;
 
-/// Errors returned by Soteria core and CLI.
+/// Errors returned by Noctegis core and CLI.
 #[derive(Debug, Error)]
 pub enum Error {
     #[error("I/O error at {path}: {source}")]
@@ -21,7 +21,7 @@ pub enum Error {
     #[error("invalid JSON: {0}")]
     Json(#[from] serde_json::Error),
 
-    #[error("Soteria is not initialized at {0} (run `soteria init` first)")]
+    #[error("Noctegis is not initialized at {0} (run `noctegis init` first)")]
     NotInitialized(String),
 
     #[error("invalid decoy request: {0}")]

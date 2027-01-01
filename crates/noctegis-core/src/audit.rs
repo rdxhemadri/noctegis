@@ -6,7 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
-use crate::home::SoteriaHome;
+use crate::home::NoctegisHome;
 
 /// One line in `audit.jsonl`.
 ///
@@ -59,7 +59,7 @@ pub fn now_unix_secs() -> u64 {
 }
 
 /// Append one event to `<home>/audit.jsonl` (mode 0600, created on demand).
-pub fn append_event(home: &SoteriaHome, event: &AuditEvent) -> Result<()> {
+pub fn append_event(home: &NoctegisHome, event: &AuditEvent) -> Result<()> {
     home.ensure_root()?;
     let path = home.audit_path();
     let mut file = OpenOptions::new()
@@ -75,7 +75,7 @@ pub fn append_event(home: &SoteriaHome, event: &AuditEvent) -> Result<()> {
 
 /// Read up to the last `limit` well-formed events from `audit.jsonl`.
 /// A missing audit file yields an empty list. Malformed lines are skipped.
-pub fn read_tail(home: &SoteriaHome, limit: usize) -> Result<Vec<AuditEvent>> {
+pub fn read_tail(home: &NoctegisHome, limit: usize) -> Result<Vec<AuditEvent>> {
     let path = home.audit_path();
     let raw = match fs::read_to_string(&path) {
         Ok(raw) => raw,
@@ -100,11 +100,11 @@ mod tests {
     #[test]
     fn append_and_tail_round_trip() {
         let dir = std::env::temp_dir().join(format!(
-            "soteria-audit-test-{}-{}",
+            "noctegis-audit-test-{}-{}",
             std::process::id(),
             now_unix_ms()
         ));
-        let home = SoteriaHome::from_root(&dir);
+        let home = NoctegisHome::from_root(&dir);
         home.ensure_root().unwrap();
 
         for i in 0..3 {

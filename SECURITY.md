@@ -1,6 +1,6 @@
 # Security Policy
 
-Soteria is pre-1.0 security software. It has **not** been independently audited, and
+Noctegis is pre-1.0 security software. It has **not** been independently audited, and
 the Phase 1 alpha is not intended to be the sole control protecting life, critical
 infrastructure, or high-value accounts. The current threat model, known limitations,
 and what each Phase 1 component does and does not protect against are documented in
@@ -24,7 +24,7 @@ vulnerability.**
 
 Use GitHub's private vulnerability reporting:
 
-**https://github.com/rdxhemadri/soteria/security/advisories/new**
+**https://github.com/rdxhemadri/noctegis/security/advisories/new**
 
 If that form is unavailable, contact the maintainer [@rdxhemadri](https://github.com/rdxhemadri)
 privately on GitHub to arrange a secure channel before sending details.
@@ -43,7 +43,7 @@ Examples of issues we want to hear about:
 
 - bypassing the egress policy, DLP rules, or audit fail-closed behavior of the proxy
   in a way that violates a documented guarantee;
-- reading or modifying the Soteria home (`master.key`, `policy.json`, `audit.jsonl`)
+- reading or modifying the Noctegis home (`master.key`, `policy.json`, `audit.jsonl`)
   from inside the agent sandbox, or escaping the sandbox's filesystem/network/timeout
   confinement;
 - decoy values leaking into the audit log, cross-app decoy collisions, or predictability
@@ -56,11 +56,11 @@ Documented limitations in [docs/threat-model.md](docs/threat-model.md) are known
 new vulnerabilities by themselves. Reports that turn a known limitation into a concrete,
 unexpected break of a stated guarantee are still welcome. Findings that only affect a
 system already compromised by root, a hostile kernel/firmware, or a malicious same-user
-process are usually out of scope unless they cross a boundary Soteria claims to enforce.
+process are usually out of scope unless they cross a boundary Noctegis claims to enforce.
 
 ## What to expect
 
-Soteria is maintained by one volunteer, so responses are best effort:
+Noctegis is maintained by one volunteer, so responses are best effort:
 
 - acknowledgement within about 3 business days;
 - an initial assessment and severity triage within about 7 business days;
@@ -82,12 +82,12 @@ We will not pursue or support legal action against researchers who:
 
 ## Hardening notes for users
 
-- Run Soteria as an unprivileged user; do not run the proxy or sandbox as root.
+- Run Noctegis as an unprivileged user; do not run the proxy or sandbox as root.
 - Never use `--allow-non-loopback`: the Phase 1 proxy has no authentication and would
   become an open proxy.
 - Keep `master.key` private (`0600`). Anyone who obtains it can derive every decoy for
-  every app. `soteria init --force` rotates it and invalidates existing decoys.
-- Grant `--allow-read` paths narrowly. Soteria refuses grants that contain the Soteria
+  every app. `noctegis init --force` rotates it and invalidates existing decoys.
+- Grant `--allow-read` paths narrowly. Noctegis refuses grants that contain the Noctegis
   home, but a read-only grant still exposes everything under that path to the sandboxed
   agent.
 - Treat the Phase 1 audit log as local metadata, not as tamper-evident evidence; it is

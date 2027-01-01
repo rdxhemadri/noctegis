@@ -8,7 +8,7 @@ use crate::error::{Error, Result};
 
 pub const POLICY_VERSION: u32 = 1;
 
-/// Top-level Soteria policy. Stored as `policy.json` in the Soteria home.
+/// Top-level Noctegis policy. Stored as `policy.json` in the Noctegis home.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Policy {

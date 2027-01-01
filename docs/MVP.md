@@ -1,6 +1,6 @@
 # Phase 1 MVP guide
 
-This guide describes exactly what the Phase 1 alpha (`soteria` `0.1.0-alpha.1`) does,
+This guide describes exactly what the Phase 1 alpha (`noctegis` `0.1.0-alpha.1`) does,
 how to use it, and where its limits are. Read [docs/threat-model.md](threat-model.md)
 first if you are evaluating it for a real threat model. For the full architecture see
 [RFC-0001](rfc/0001-architecture-and-threat-model.md).
@@ -19,7 +19,7 @@ Three narrow pieces, one binary, one Linux-only core library:
    with no network, a Landlock-confined filesystem, a clean environment, and a timeout.
 
 Plus the operations needed to trust them: a locked-down home directory, a
-metadata-only JSONL audit log, and `soteria doctor`.
+metadata-only JSONL audit log, and `noctegis doctor`.
 
 ## Requirements
 
@@ -28,46 +28,46 @@ metadata-only JSONL audit log, and `soteria doctor`.
   (`kernel.unprivileged_userns_clone=1` or no restriction). Tested on Linux 7.3.
   The sandbox fails closed if either is unavailable.
 - **Rust 1.85 or newer** (edition 2024). Tested with Rust 1.101.
-- No root privileges are needed. Do not run Soteria as root.
+- No root privileges are needed. Do not run Noctegis as root.
 - The firewall proxy speaks HTTP/1.1. Clients must be told to use it via
   `HTTP_PROXY`/`HTTPS_PROXY` (or equivalent); it is not a transparent middlebox.
 
 ```bash
 cargo build --release --locked
-./target/release/soteria --version
+./target/release/noctegis --version
 ```
 
 For a no-network tour of the main features, run `./scripts/demo.sh`.
 
 ## Home directory
 
-`--home <DIR>` (or `$SOTERIA_HOME`, `$XDG_CONFIG_HOME/soteria`, `~/.config/soteria`, in
-that order) selects the Soteria home. `soteria init` creates:
+`--home <DIR>` (or `$NOCTEGIS_HOME`, `$XDG_CONFIG_HOME/noctegis`, `~/.config/noctegis`, in
+that order) selects the Noctegis home. `noctegis init` creates:
 
 | Path | Purpose | Mode |
 | --- | --- | --- |
-| `<home>/` | Soteria home | `0700` when created by `init` |
+| `<home>/` | Noctegis home | `0700` when created by `init` |
 | `policy.json` | All configuration | `0644` inside the home |
 | `master.key` | 256-bit hex master key for decoy derivation | `0600` |
 | `audit.jsonl` | Append-only JSONL audit metadata (created on first event) | `0600` |
 | `decoy.sock` | Decoy broker socket (created by `decoy serve`) | `0600` |
 | `workspace/` | Default sandbox workspace | created on demand |
 
-`soteria init` is idempotent: existing valid files are kept. `soteria init --force`
+`noctegis init` is idempotent: existing valid files are kept. `noctegis init --force`
 replaces `policy.json` and rotates `master.key`, which invalidates every previously
-issued decoy. `soteria doctor` verifies the home, policy, key, decoy derivation, and
+issued decoy. `noctegis doctor` verifies the home, policy, key, decoy derivation, and
 runs a `/bin/true` sandbox self-test.
 
 ```bash
-soteria --home ~/.config/soteria init
-soteria --home ~/.config/soteria doctor
+noctegis --home ~/.config/noctegis init
+noctegis --home ~/.config/noctegis doctor
 ```
 
 Example `doctor` output:
 
 ```
-Soteria doctor
-  home: /home/you/.config/soteria
+Noctegis doctor
+  home: /home/you/.config/noctegis
   policy: OK (proxy listen 127.0.0.1:8787, egress default allow, telemetry block on, DLP on)
   decoy broker: OK (256-bit master key, rotation every 86400s)
   sandbox self-test: OK (Landlock filesystem allowlist + user/network namespaces)
@@ -106,19 +106,19 @@ analytics, ads, crash-reporting, and session-replay endpoints (28 entries such a
 
 ```bash
 # Offline policy evaluation; no traffic is sent.
-soteria firewall check www.google-analytics.com example.com
+noctegis firewall check www.google-analytics.com example.com
 # DENY  www.google-analytics.com (telemetry_block: *.google-analytics.com)
 # ALLOW example.com (default_allow)
 # exit code 3 because at least one host was denied (0 = all allowed, 1 = error)
 
-soteria firewall check api.github.com   # exit 0
+noctegis firewall check api.github.com   # exit 0
 ```
 
 ### The local proxy
 
 ```bash
-soteria firewall serve                 # 127.0.0.1:8787 by default
-soteria firewall serve --listen 127.0.0.1:9000
+noctegis firewall serve                 # 127.0.0.1:8787 by default
+noctegis firewall serve --listen 127.0.0.1:9000
 HTTP_PROXY=http://127.0.0.1:8787 HTTPS_PROXY=http://127.0.0.1:8787 your-app
 ```
 
@@ -129,7 +129,7 @@ proxy.
 **Plain HTTP** (`GET http://host/path HTTP/1.1` or origin-form with a `Host` header):
 
 - The request target authority (or `Host`) is evaluated by the policy engine. A denied
-  host gets `403 Forbidden` with the reason and `X-Soteria-Decision: deny`.
+  host gets `403 Forbidden` with the reason and `X-Noctegis-Decision: deny`.
 - The request line is rewritten to origin-form, `Host` is replaced with the evaluated
   authority, hop-by-hop headers (`Connection`, `Proxy-Connection`, `Proxy-Authorization`,
   `Keep-Alive`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) are stripped, and
@@ -195,8 +195,8 @@ tokens, or decoy values. `target` is `host:port`; `action` is the HTTP method or
 ### What is derived
 
 `master.key` is 256 bits from `/dev/urandom` (hex-encoded, mode `0600`). For each
-`(app, kind, epoch)` Soteria computes
-`HMAC-SHA256(key, "soteria:decoy:v1:{app}:{kind}:{epoch}")`, where
+`(app, kind, epoch)` Noctegis computes
+`HMAC-SHA256(key, "noctegis:decoy:v1:{app}:{kind}:{epoch}")`, where
 `epoch = floor(unix_seconds / decoy.ttl_secs)`. The default TTL is 86,400 seconds
 (24 hours); `decoy.ttl_secs` must be greater than zero. Decoys are:
 
@@ -204,7 +204,7 @@ tokens, or decoy values. `target` is `host:port`; `action` is the HTTP method or
 | --- | --- | --- |
 | MAC address | `mac` | `xx:xx:xx:xx:xx:xx`, locally administered (bit 1 set) and unicast (bit 0 clear) |
 | SMBIOS UUID | `smbios-uuid` | lowercase UUIDv4 (`8-4-4-4-12`, version/variant bits set) |
-| Disk serial | `disk-serial` | `SOT-` + 16 uppercase hex characters |
+| Disk serial | `disk-serial` | `NTG-` + 16 uppercase hex characters |
 | GPU serial | `gpu-serial` | `GPU-` + 16 uppercase hex characters |
 | Canvas seed | `canvas-seed` | 32 lowercase hex characters (128-bit seed for a browser fingerprint surface) |
 
@@ -219,16 +219,16 @@ Properties:
 - App names are 1–128 bytes of ASCII letters, digits, `.`, `_`, `-`, and `@` only.
 
 ```bash
-soteria decoy bundle --app firefox      # JSON bundle for all five kinds
-soteria decoy get --app firefox --kind mac
-soteria decoy get --app signal --kind smbios-uuid
+noctegis decoy bundle --app firefox      # JSON bundle for all five kinds
+noctegis decoy get --app firefox --kind mac
+noctegis decoy get --app signal --kind smbios-uuid
 ```
 
 ### Local broker
 
 ```bash
-soteria decoy serve                     # listens on <home>/decoy.sock (mode 0600)
-soteria decoy serve --socket /run/user/1000/soteria-decoy.sock
+noctegis decoy serve                     # listens on <home>/decoy.sock (mode 0600)
+noctegis decoy serve --socket /run/user/1000/noctegis-decoy.sock
 ```
 
 The broker speaks one JSON request per line (max 8 KiB) over a Unix stream socket, with
@@ -242,7 +242,7 @@ The broker speaks one JSON request per line (max 8 KiB) over a Unix stream socke
 Responses:
 
 ```json
-{"ok":true,"bundle":{"app":"firefox","epoch":20819,"ttl_secs":86400,"expires_at_unix":1798848000,"mac":"2e:02:6a:a0:47:24","smbios_uuid":"…","disk_serial":"SOT-…","gpu_serial":"GPU-…","canvas_seed":"…"}}
+{"ok":true,"bundle":{"app":"firefox","epoch":20819,"ttl_secs":86400,"expires_at_unix":1798848000,"mac":"2e:02:6a:a0:47:24","smbios_uuid":"…","disk_serial":"NTG-…","gpu_serial":"GPU-…","canvas_seed":"…"}}
 {"ok":true,"value":"2e:02:6a:a0:47:24"}
 {"ok":false,"error":"invalid decoy request: unknown decoy kind …"}
 ```
@@ -253,14 +253,14 @@ audited with the app and the requested kind (or `bundle`) but **not** the decoy 
 
 On startup the broker replaces a stale socket, but refuses to delete an existing path
 that is not a socket. The socket is created with mode `0600`; the home directory is
-`0700` when created by `soteria init`.
+`0700` when created by `noctegis init`.
 
 ### What this does *not* do yet
 
 The broker and CLI only **provide** decoy values. They do not intercept system calls,
 change the kernel's real MAC/SMBIOS/disk/GPU identifiers, or alter browser canvas or
 fingerprinting APIs. An application is only protected if it (or an integration) asks
-Soteria for a decoy instead of reading the real value. Delivering decoys into real
+Noctegis for a decoy instead of reading the real value. Delivering decoys into real
 programs via eBPF, namespaces, runtime hooks, or browser extensions is Phase 2 work;
 see RFC-0001 §6.3 and the roadmap. Phase 1's guarantee is narrow: per-app, rotating,
 unlinkable decoys with an audited issuance path and no secret leakage into logs.
@@ -268,8 +268,8 @@ unlinkable decoys with an audited issuance path and no secret leakage into logs.
 ## 3. Sandboxed local AI agent runner
 
 ```bash
-soteria agent run -- /bin/sh -c 'echo hello > out.txt && cat out.txt'
-soteria agent run --timeout 300 --workdir /srv/agent-run \
+noctegis agent run -- /bin/sh -c 'echo hello > out.txt && cat out.txt'
+noctegis agent run --timeout 300 --workdir /srv/agent-run \
     --allow-read /opt/models -- /usr/local/bin/llama-cli -m /opt/models/model.gguf -p "…"
 ```
 
@@ -290,7 +290,7 @@ in order:
    - read-write: the workspace subtree only (`<home>/workspace` by default, or
      `--workdir`).
 3. **Protected home checks.** The workspace may not be `/`, may not contain the
-   Soteria home, and no read-only grant may be `/` or contain the Soteria home (so you
+   Noctegis home, and no read-only grant may be `/` or contain the Noctegis home (so you
    cannot accidentally grant `~` and expose `master.key`). Paths are canonicalized
    before checking.
 4. **Cleared environment.** Only `HOME` (= workspace), `TMPDIR`, `XDG_*`, `PATH`
@@ -299,7 +299,7 @@ in order:
 5. **Resource limits and timeout.** `RLIMIT_CPU` = timeout + 5 s, `RLIMIT_CORE` = 0,
    `RLIMIT_NOFILE` = 256, `RLIMIT_FSIZE` = 256 MiB. The process runs in its own process
    group. When the wall-clock timeout elapses (default `agent.timeout_secs`, 60 s, or
-   `--timeout`), the whole process group is sent `SIGKILL` and Soteria exits `124`.
+   `--timeout`), the whole process group is sent `SIGKILL` and Noctegis exits `124`.
 
 The command's exit code is propagated (signals become `128 + signal`, as in a shell).
 The audit log records `agent` events with the program's basename as target and a
@@ -313,7 +313,7 @@ network:
 
 ```bash
 # Model and binary are pre-downloaded; nothing is fetched at run time.
-soteria agent run --timeout 300 --allow-read /opt/models --allow-read /opt/llama \
+noctegis agent run --timeout 300 --allow-read /opt/models --allow-read /opt/llama \
     -- /opt/llama/llama-cli -m /opt/models/model.gguf -p "Summarize this note" -no-cnv
 ```
 
@@ -321,7 +321,7 @@ soteria agent run --timeout 300 --allow-read /opt/models --allow-read /opt/llama
   elsewhere needs `--allow-read` on its directory and must be invoked by absolute
   path.
 - Model files need `--allow-read` on their directory (or a parent not containing the
-  Soteria home).
+  Noctegis home).
 - **No GPU passthrough:** `/dev/dri`, `/dev/nvidia*`, `/proc`, and `/sys` are not
   granted, so runtimes that require GPU devices will fail. CPU-only inference works
   within the timeout and resource limits.
@@ -385,7 +385,7 @@ tool-call mediation are Phase 3.
 | `dlp.max_inspect_body_bytes` | `1048576` | 1,024 – 67,108,864 bytes |
 | `decoy.ttl_secs` | `86400` | Greater than 0 |
 | `agent.timeout_secs` | `60` | Greater than 0; default for `agent run` |
-| `agent.read_only_paths` | `[]` | Absolute paths; containing the Soteria home is rejected at run time |
+| `agent.read_only_paths` | `[]` | Absolute paths; containing the Noctegis home is rejected at run time |
 
 Example allowlist-only profile:
 
@@ -414,11 +414,11 @@ Example allowlist-only profile:
 
 ## Troubleshooting
 
-- **`soteria doctor` says policy FAILED / not initialized:** run `soteria init`; if the
-  existing policy is invalid, fix it or use `soteria init --force` (rotates the key).
+- **`noctegis doctor` says policy FAILED / not initialized:** run `noctegis init`; if the
+  existing policy is invalid, fix it or use `noctegis init --force` (rotates the key).
 - **Sandbox self-test failed:** check `uname -r` (Linux 5.13+), that `landlock` appears
   in `/sys/kernel/security/lsm`, and that unprivileged user namespaces are enabled.
-  The sandbox fails closed by design; Soteria will not run commands unsandboxed.
+  The sandbox fails closed by design; Noctegis will not run commands unsandboxed.
 - **Apps ignore the proxy:** set both `HTTP_PROXY` and `HTTPS_PROXY` for the app (many
   CLIs/GUIs honor them; some do not). Remember that bypassing the proxy is possible and
   is a known Phase 1 limitation, not a bug in `HTTP_PROXY` handling.
@@ -436,7 +436,7 @@ Example allowlist-only profile:
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked          # 42 tests at 0.1.0-alpha.1
-python3 scripts/generate-sbom.py --output dist/soteria.cdx.json
+python3 scripts/generate-sbom.py --output dist/noctegis.cdx.json
 ./scripts/verify-reproducible-build.sh
 ./scripts/demo.sh
 ```

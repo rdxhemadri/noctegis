@@ -20,11 +20,11 @@ use sha2::Sha256;
 
 use crate::audit::{AuditEvent, append_event, now_unix_secs};
 use crate::error::{Error, Result};
-use crate::home::SoteriaHome;
+use crate::home::NoctegisHome;
 
 type HmacSha256 = Hmac<Sha256>;
 
-const DERIVATION_DOMAIN: &str = "soteria:decoy:v1";
+const DERIVATION_DOMAIN: &str = "noctegis:decoy:v1";
 const MAX_APP_NAME_LEN: usize = 128;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -111,7 +111,7 @@ impl DecoyBroker {
         Ok(Self { key, ttl_secs })
     }
 
-    pub fn load(home: &SoteriaHome) -> Result<Self> {
+    pub fn load(home: &NoctegisHome) -> Result<Self> {
         let policy = home.load_policy()?;
         let key = home.read_master_key()?;
         Self::new(key, policy.decoy.ttl_secs)
@@ -141,7 +141,7 @@ impl DecoyBroker {
         let smbios_uuid = format_uuid_v4(&uuid_bytes[..16]);
 
         let disk_bytes = self.derive(app, DecoyKind::DiskSerial, epoch);
-        let disk_serial = format!("SOT-{}", hex::encode_upper(&disk_bytes[..8]));
+        let disk_serial = format!("NTG-{}", hex::encode_upper(&disk_bytes[..8]));
 
         let gpu_bytes = self.derive(app, DecoyKind::GpuSerial, epoch);
         let gpu_serial = format!("GPU-{}", hex::encode_upper(&gpu_bytes[..8]));
@@ -256,7 +256,7 @@ impl DecoyResponse {
 /// Serve decoy requests on `<home>/decoy.sock` (or `socket_override`) until
 /// `shutdown` is set. The socket is created with mode 0600.
 pub fn serve_decoy_broker(
-    home: &SoteriaHome,
+    home: &NoctegisHome,
     socket_override: Option<PathBuf>,
     shutdown: Arc<AtomicBool>,
 ) -> Result<()> {
@@ -310,7 +310,7 @@ fn remove_stale_socket(path: &Path) -> Result<()> {
     }
 }
 
-fn handle_broker_client(mut stream: UnixStream, home: &SoteriaHome, broker: &DecoyBroker) {
+fn handle_broker_client(mut stream: UnixStream, home: &NoctegisHome, broker: &DecoyBroker) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
 
@@ -350,7 +350,7 @@ fn handle_broker_client(mut stream: UnixStream, home: &SoteriaHome, broker: &Dec
 }
 
 fn build_response(
-    home: &SoteriaHome,
+    home: &NoctegisHome,
     broker: &DecoyBroker,
     request: &DecoyRequest,
 ) -> DecoyResponse {
@@ -476,7 +476,7 @@ mod tests {
         assert!(matches!(&bundle.smbios_uuid[19..20], "8" | "9" | "a" | "b"));
         // version nibble at index 14, variant nibble at index 19
 
-        assert!(bundle.disk_serial.starts_with("SOT-"));
+        assert!(bundle.disk_serial.starts_with("NTG-"));
         assert_eq!(bundle.disk_serial.len(), 20);
         assert!(bundle.gpu_serial.starts_with("GPU-"));
         assert_eq!(bundle.gpu_serial.len(), 20);

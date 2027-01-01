@@ -1,18 +1,18 @@
-# RFC-0001: Soteria Architecture, Threat Model, and Phased Roadmap
+# RFC-0001: Noctegis Architecture, Threat Model, and Phased Roadmap
 
 | Field | Value |
 | --- | --- |
 | RFC | 0001 |
-| Title | Soteria Architecture, Threat Model, and Phased Roadmap |
+| Title | Noctegis Architecture, Threat Model, and Phased Roadmap |
 | Status | Draft — living architecture document |
 | Date | 2027-01-01 |
-| Author | rdxhemadri and Soteria contributors |
+| Author | rdxhemadri and Noctegis contributors |
 | License | Apache-2.0 (same as the project) |
 | Companion documents | [Threat model](../threat-model.md) · [MVP guide](../MVP.md) · [Roadmap](../../ROADMAP.md) · [Security policy](../../SECURITY.md) |
 
 ## Abstract
 
-Soteria is an open-source, decentralized security mesh that aims to protect critical
+Noctegis is an open-source, decentralized security mesh that aims to protect critical
 national infrastructure — banking, defense, energy, nuclear — and every individual
 against invasive telemetry, fingerprinting, and AI-enabled visual and acoustic
 surveillance. Its premise is **zero implicit trust**: no software, hardware vendor,
@@ -52,7 +52,7 @@ Modern computing concentrates risk in a few structural assumptions:
   inspect dependency provenance, or confirm that a hardware root of trust is actually
   attesting what it claims.
 
-Soteria is an attempt to address these together, with one binary and one policy model
+Noctegis is an attempt to address these together, with one binary and one policy model
 that scales from an individual's laptop to an air-gapped critical-infrastructure
 appliance. It is not a single product: it is a mesh of cooperating, independently
 verifiable components built around a small trusted core.
@@ -62,7 +62,7 @@ verifiable components built around a small trusted core.
 ### Goals
 
 1. **Practical privacy for individuals.** Block telemetry and secret exfiltration
-   where Soteria can see it, make per-app machine identifiers unlinkable and rotating,
+   where Noctegis can see it, make per-app machine identifiers unlinkable and rotating,
    and run local AI agents without ambient network or filesystem access.
 2. **Sovereign containment for organizations.** Give operators a small, auditable,
    air-gap-capable component they can build reproducibly and explain to an auditor.
@@ -76,7 +76,7 @@ verifiable components built around a small trusted core.
 
 ### Non-goals for Phase 1 (and honest limits of any phase)
 
-- **Not an antivirus or EDR.** Soteria does not scan for malware or monitor arbitrary
+- **Not an antivirus or EDR.** Noctegis does not scan for malware or monitor arbitrary
   process behavior.
 - **Not a anonymity network.** It does not replace Tor, a VPN, or operational security
   against a global adversary. Remaining metadata (IP addresses, timing, TLS
@@ -86,7 +86,7 @@ verifiable components built around a small trusted core.
   Unix permissions. Hardware roots of trust and confidential computing raise the bar
   but are not absolute.
 - **Not a single control for life-safety systems.** OT/SCADA and banking layers require
-  domain experts, formal models, independent assessment, and certification. Soteria
+  domain experts, formal models, independent assessment, and certification. Noctegis
   will not ship write-path controls for such systems without those.
 - **Not a replacement for user judgment.** Anti-surveillance features reduce specific
   technical leaks; they cannot prevent a user from publishing sensitive information or
@@ -128,7 +128,7 @@ verifiable components built around a small trusted core.
                                  │ attested control      │ proofs / signed rules
                                  │ channel               │
 ┌────────────────────────────────┴───────────────────────┴──────────────────────────┐
-│                            SOTERIA NODE (local trust domain)                      │
+│                            NOCTEGIS NODE (local trust domain)                      │
 │                                                                                   │
 │  Layer 1 · Endpoint Privacy Shield      Layer 2 · Agent Containment               │
 │  ┌────────────────────────────────┐     ┌──────────────────────────────────────┐  │
@@ -155,17 +155,17 @@ verifiable components built around a small trusted core.
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 4.1 Endpoint core (`soteria-core` and `soteria` CLI)
+### 4.1 Endpoint core (`noctegis-core` and `noctegis` CLI)
 
 Phase 1 ships a single workspace with two crates:
 
-- **`soteria-core`** — library: policy parsing/validation, egress evaluation, DLP,
+- **`noctegis-core`** — library: policy parsing/validation, egress evaluation, DLP,
   decoy derivation, Unix-socket broker, HTTP/CONNECT proxy, audit writer, rootless
   sandbox runner.
-- **`soteria-cli`** — the `soteria` binary: `init`, `doctor`, `firewall serve|check`,
+- **`noctegis-cli`** — the `noctegis` binary: `init`, `doctor`, `firewall serve|check`,
   `decoy bundle|get|serve`, `agent run`, `audit tail`.
 
-State lives in a Soteria home (`--home`, `$SOTERIA_HOME`, or `$XDG_CONFIG_HOME/soteria`):
+State lives in a Noctegis home (`--home`, `$NOCTEGIS_HOME`, or `$XDG_CONFIG_HOME/noctegis`):
 
 | File | Mode | Role |
 | --- | --- | --- |
@@ -199,14 +199,14 @@ core trust assumptions.
 
 ### 5.1 Trust boundaries
 
-- **TB1 — untrusted local processes ↔ Soteria.** Same-user apps, browser extensions,
+- **TB1 — untrusted local processes ↔ Noctegis.** Same-user apps, browser extensions,
   telemetry SDKs, and agents are not trusted. They may call the loopback proxy, the
-  decoy socket, or the CLI. In Phase 1, Soteria itself runs as the same Unix user and
+  decoy socket, or the CLI. In Phase 1, Noctegis itself runs as the same Unix user and
   offers no isolation from other processes of that user.
-- **TB2 — Soteria ↔ network.** The network is untrusted. Upstream TLS is end-to-end
+- **TB2 — Noctegis ↔ network.** The network is untrusted. Upstream TLS is end-to-end
   with the client and is not intercepted. Plain HTTP is inspected in memory; request
-  payloads are not persisted by Soteria.
-- **TB3 — local user ↔ Soteria home.** OS permissions protect against other local
+  payloads are not persisted by Noctegis.
+- **TB3 — local user ↔ Noctegis home.** OS permissions protect against other local
   users. They do not protect against same-user malware or root.
 - **TB4 — sandboxed agent ↔ host.** Kernel namespaces, Landlock, rlimits, and
   environment clearing are the boundary. It is a process boundary sharing the host
@@ -333,7 +333,7 @@ prompt injection or poisoned tools.
 
 ### 7.2 Phase 1 (implemented, narrow)
 
-`soteria agent run` starts a child in fresh user + network namespaces, applies a
+`noctegis agent run` starts a child in fresh user + network namespaces, applies a
 Landlock read/write allowlist for the workspace, clears the environment, sets
 `HOME`/`TMPDIR`/XDG directories inside the workspace, applies rlimits, and kills the
 process group on timeout. It fails closed if Landlock or unprivileged user namespaces
@@ -383,7 +383,7 @@ available.
 ### 8.1 Scope and status
 
 Phase 4, no code. This layer requires co-maintainers and domain experts from banking,
-energy, water, transport, and OT/SCADA before design is finalized. Soteria will not
+energy, water, transport, and OT/SCADA before design is finalized. Noctegis will not
 ship write-path controls for life-safety or high-value financial systems without
 formal models, independent review, and appropriate certification.
 
@@ -449,7 +449,7 @@ without centralizing victim data or allowing poisoned intelligence to spread.
 
 ### 9.3 Zero-knowledge federated threat intelligence
 
-The design goal is to let independent Soteria nodes contribute and consume
+The design goal is to let independent Noctegis nodes contribute and consume
 security rules **without revealing victim identities, raw telemetry, or browsing
 history**.
 
@@ -599,7 +599,7 @@ test plans.
 2. On machines without a TPM, what is the strongest practical isolation for
    `master.key` and policy from same-user apps? Peer-credential broker plus Landlock,
    per-app namespaces, or a small privileged helper?
-3. Should Soteria ever implement opt-in TLS inspection, or rely on CONNECT
+3. Should Noctegis ever implement opt-in TLS inspection, or rely on CONNECT
    host-allowlists and browser integrations? If implemented, what are the acceptable
    CA/key-storage properties?
 4. What minimum isolation should be mandatory for third-party AI agents: Landlock +

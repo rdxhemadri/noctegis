@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use soteria_core::sandbox::{SandboxSpec, run_sandboxed};
+use noctegis_core::sandbox::{SandboxSpec, run_sandboxed};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
@@ -15,7 +15,7 @@ struct TempDir {
 impl TempDir {
     fn new(label: &str) -> Self {
         let path = std::env::temp_dir().join(format!(
-            "soteria-sandbox-test-{label}-{}-{}-{}",
+            "noctegis-sandbox-test-{label}-{}-{}-{}",
             std::process::id(),
             NEXT_ID.fetch_add(1, Ordering::Relaxed),
             SystemTime::now()
@@ -85,7 +85,7 @@ fn writes_inside_workspace_but_cannot_read_outside_or_protected_root() {
         "read outside workspace succeeded"
     );
 
-    // The Soteria home (master key) must never be readable from the sandbox.
+    // The Noctegis home (master key) must never be readable from the sandbox.
     let key = protected.join("master.key");
     let outcome = run_sandboxed(&spec(
         &workdir,

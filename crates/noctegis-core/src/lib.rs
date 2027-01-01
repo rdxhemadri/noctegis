@@ -1,4 +1,4 @@
-//! Soteria core engine.
+//! Noctegis core engine.
 //!
 //! Phase 1 MVP components:
 //! * [`egress`] / [`proxy`] — policy-enforcing local HTTP/CONNECT egress firewall
@@ -6,7 +6,7 @@
 //! * [`sandbox`] — rootless Linux sandbox for local AI agents and tools
 //! * [`dlp`] — outbound secret detection for inspectable HTTP requests
 //! * [`audit`] — append-only JSONL audit trail (metadata only)
-//! * [`policy`] / [`home`] — configuration and Soteria home layout
+//! * [`policy`] / [`home`] — configuration and Noctegis home layout
 //!
 //! Linux-only: the sandbox relies on Landlock and unprivileged user namespaces.
 
