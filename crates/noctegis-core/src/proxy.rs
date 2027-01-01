@@ -238,6 +238,18 @@ fn is_header_name_char(b: u8) -> bool {
     b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'!')
 }
 
+/// Parse a `Content-Length` value strictly as ASCII decimal digits.
+///
+/// `str::parse` would accept a leading `+` (`+5`), which other HTTP stacks
+/// reject or interpret differently. Ambiguous framing must fail closed here
+/// instead of being forwarded downstream (T-EG-05).
+fn parse_content_length(value: &str) -> Option<usize> {
+    if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    value.parse::<usize>().ok()
+}
+
 fn is_hop_by_hop(name: &str) -> bool {
     matches!(
         name,
@@ -530,9 +542,9 @@ fn handle_http(
     }
 
     let content_length: Option<usize> = match content_lengths.first() {
-        Some(value) => match value.trim().parse::<u64>() {
-            Ok(n) if n <= max_body_bytes as u64 => Some(n as usize),
-            Ok(_) => {
+        Some(value) => match parse_content_length(value) {
+            Some(n) if n <= max_body_bytes => Some(n),
+            Some(_) => {
                 if !audit_or_fail(
                     &mut stream,
                     home,
@@ -553,7 +565,7 @@ fn handle_http(
                 );
                 return Ok(());
             }
-            Err(_) => {
+            None => {
                 let _ = respond(
                     &mut stream,
                     "400 Bad Request",
