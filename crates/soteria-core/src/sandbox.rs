@@ -8,7 +8,7 @@
 //! * `no_new_privs`, resource limits, wall-clock timeout and process-group kill.
 //!
 //! This is a process sandbox, not a virtual machine. Firecracker microVMs and
-//! WebAssembly sandboxes are Phase 2 work. The sandbox fails closed: if user
+//! WebAssembly sandboxes are Phase 3 work. The sandbox fails closed: if user
 //! namespaces or Landlock are unavailable, the command is not started.
 
 use std::ffi::CStr;

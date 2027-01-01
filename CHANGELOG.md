@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes to Soteria are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Before 1.0, minor versions may include breaking changes; they are called out below.
+
+## [Unreleased]
+
+### Added
+
+- Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
+- CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).
+- Repository hardening: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, issue forms, pull request template, CODEOWNERS, Dependabot.
+- Documentation: `README.md`, RFC-0001 (architecture, threat model, phased roadmap), `docs/threat-model.md`, `docs/MVP.md`, `docs/NAMING.md`, `ROADMAP.md`.
+
+## [0.1.0-alpha.1] - 2027-01-01
+
+First public alpha: a narrow Linux endpoint MVP with three working pieces and an audit trail.
+
+### Added
+
+- **Egress firewall (`soteria firewall`)**
+  - Local HTTP/CONNECT proxy (`firewall serve`) bound to `127.0.0.1:8787` by default; refuses non-loopback binds unless `--allow-non-loopback` is passed.
+  - Deterministic egress policy: explicit deny > explicit allow > built-in telemetry catalog > default action. Hostnames are normalized and validated; wildcard rules match on label boundaries.
+  - Built-in conservative telemetry/analytics/crash-reporting catalog (28 entries), enabled by default.
+  - Plain-HTTP inspection: rejects `Transfer-Encoding`, multiple `Content-Length`, oversized bodies, malformed headers and obsolete folding; rewrites absolute-form requests to origin-form with a validated `Host`; strips hop-by-hop headers; forces `Connection: close`; audits every allow/deny without logging payloads.
+  - Outbound secret detection (DLP) for plain-HTTP request lines, headers and bodies: private-key blocks, OpenAI/Anthropic-style keys, AWS access key IDs, GitHub tokens, Slack tokens, Google API keys, Stripe live secret keys. Secrets are never logged.
+  - `firewall check HOST...` for offline policy evaluation; exits `3` if any host is denied.
+- **Per-app machine-ID decoys (`soteria decoy`)**
+  - HMAC-SHA256 decoy derivation from a 256-bit master key (`master.key`, mode `0600`) with a configurable rotation TTL (default 24 hours).
+  - Decoy kinds: locally administered unicast MAC, SMBIOS-style UUIDv4, `SOT-` disk serial, `GPU-` serial, and 128-bit canvas seed. Decoys are isolated per app and per kind, deterministic within an epoch, and rotate with the epoch.
+  - CLI access (`decoy bundle`, `decoy get`) and a local Unix-socket broker (`decoy serve`, mode `0600`, JSON lines, 8 KiB request cap, read/write timeouts).
+  - Issuance is audited with app name and kind only; decoy values are never written to the audit log.
+- **Sandboxed local agent runner (`soteria agent run`)**
+  - Rootless sandbox built from a fresh user + network namespace, Landlock filesystem allowlist, cleared environment with private `HOME`/`TMPDIR`/XDG dirs, resource limits (CPU, file size, open files, core dumps), wall-clock timeout, and process-group kill.
+  - Fails closed if Landlock or unprivileged user namespaces are unavailable.
+  - Workspace is the only read-write subtree. Extra read-only grants (`--allow-read`) are supported, but grants that contain the Soteria home are rejected; read-only access to `/` is rejected.
+  - Timeout exits `124`; child exit codes are propagated.
+- **Operations**
+  - `soteria init [--force]`: idempotent creation/validation of `policy.json` and `master.key` in a `0700` home directory; `--force` rotates the key and invalidates existing decoys.
+  - `soteria doctor`: checks home, policy, decoy derivation, and runs a `/bin/true` sandbox self-test.
+  - `soteria audit tail`: reads the last N JSONL audit events, skipping malformed lines.
+  - Home resolution: `--home`, `$SOTERIA_HOME`, `$XDG_CONFIG_HOME/soteria`, then `~/.config/soteria`.
+- **Tests:** 42 unit and integration tests covering policy parsing, egress rules, DLP, decoy derivation, proxy behavior, sandbox confinement/timeout/network isolation, and CLI flows.
+
+### Known limitations
+
+See [docs/threat-model.md](docs/threat-model.md) and [docs/MVP.md](docs/MVP.md). In short:
+the proxy is cooperative (not transparent or kernel-wide); HTTPS/CONNECT is host-level only with no TLS interception;
+decoy values are not yet injected into applications or kernel interfaces; the sandbox is a process sandbox, not a VM, and does not
+limit memory or surviving detached processes; the audit log is not signed or tamper-evident; nothing has been externally audited.
+
+[Unreleased]: https://github.com/rdxhemadri/soteria/compare/v0.1.0-alpha.1...HEAD
+[0.1.0-alpha.1]: https://github.com/rdxhemadri/soteria/releases/tag/v0.1.0-alpha.1
