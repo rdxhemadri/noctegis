@@ -15,7 +15,7 @@ if ! command -v cargo >/dev/null 2>&1; then
     exit 1
 fi
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/soteria-repro.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/noctegis-repro.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 TARGET_A="$WORK/a/target"
@@ -27,14 +27,14 @@ unset RUSTFLAGS
 
 # Unit separator (\x1f) is the separator Cargo expects in CARGO_ENCODED_RUSTFLAGS.
 SEP=$'\x1f'
-export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=${ROOT}=/soteria${SEP}--remap-path-prefix=${TARGET_A}=/soteria/target${SEP}--remap-path-prefix=${TARGET_B}=/soteria/target${SEP}--remap-path-prefix=${CARGO_HOME_DIR}=/cargo"
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=${ROOT}=/noctegis${SEP}--remap-path-prefix=${TARGET_A}=/noctegis/target${SEP}--remap-path-prefix=${TARGET_B}=/noctegis/target${SEP}--remap-path-prefix=${CARGO_HOME_DIR}=/cargo"
 
-echo "Building twice with locked dependencies (source remapped to /soteria)..."
-cargo build --locked --release -p soteria-cli --bin soteria --target-dir "$TARGET_A" >/dev/null
-cargo build --locked --release -p soteria-cli --bin soteria --target-dir "$TARGET_B" >/dev/null
+echo "Building twice with locked dependencies (source remapped to /noctegis)..."
+cargo build --locked --release -p noctegis-cli --bin noctegis --target-dir "$TARGET_A" >/dev/null
+cargo build --locked --release -p noctegis-cli --bin noctegis --target-dir "$TARGET_B" >/dev/null
 
-BIN_A="$TARGET_A/release/soteria"
-BIN_B="$TARGET_B/release/soteria"
+BIN_A="$TARGET_A/release/noctegis"
+BIN_B="$TARGET_B/release/noctegis"
 for bin in "$BIN_A" "$BIN_B"; do
     if [[ ! -x "$bin" ]]; then
         echo "verify-reproducible-build: expected binary missing: $bin" >&2

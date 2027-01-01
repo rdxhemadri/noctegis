@@ -7,22 +7,22 @@ use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use soteria_core::audit::read_tail;
-use soteria_core::home::SoteriaHome;
-use soteria_core::policy::Policy;
-use soteria_core::proxy::ProxyServer;
+use noctegis_core::audit::read_tail;
+use noctegis_core::home::NoctegisHome;
+use noctegis_core::policy::Policy;
+use noctegis_core::proxy::ProxyServer;
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
 struct TempHome {
-    home: SoteriaHome,
+    home: NoctegisHome,
     root: PathBuf,
 }
 
 impl TempHome {
     fn new(policy: Option<Policy>) -> Self {
         let root = std::env::temp_dir().join(format!(
-            "soteria-proxy-test-{}-{}-{}",
+            "noctegis-proxy-test-{}-{}-{}",
             std::process::id(),
             NEXT_ID.fetch_add(1, Ordering::Relaxed),
             SystemTime::now()
@@ -30,7 +30,7 @@ impl TempHome {
                 .unwrap()
                 .as_nanos()
         ));
-        let home = SoteriaHome::from_root(&root);
+        let home = NoctegisHome::from_root(&root);
         home.initialize(false).unwrap();
         if let Some(policy) = policy {
             fs::write(home.policy_path(), policy.to_pretty_json().unwrap()).unwrap();
@@ -52,7 +52,7 @@ struct RunningProxy {
 }
 
 impl RunningProxy {
-    fn start(home: &SoteriaHome) -> Self {
+    fn start(home: &NoctegisHome) -> Self {
         let policy = home.load_policy().unwrap();
         let server =
             ProxyServer::bind("127.0.0.1:0".parse().unwrap(), &policy, home.clone()).unwrap();

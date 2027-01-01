@@ -6,26 +6,26 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use clap::{Parser, Subcommand};
-use soteria_core::audit::{AuditEvent, append_event, now_unix_secs, read_tail};
-use soteria_core::decoy::{DecoyBroker, DecoyKind, serve_decoy_broker};
-use soteria_core::egress::EgressEngine;
-use soteria_core::error::{Error, Result};
-use soteria_core::home::SoteriaHome;
-use soteria_core::proxy::ProxyServer;
-use soteria_core::sandbox::{SandboxSpec, run_sandboxed};
+use noctegis_core::audit::{AuditEvent, append_event, now_unix_secs, read_tail};
+use noctegis_core::decoy::{DecoyBroker, DecoyKind, serve_decoy_broker};
+use noctegis_core::egress::EgressEngine;
+use noctegis_core::error::{Error, Result};
+use noctegis_core::home::NoctegisHome;
+use noctegis_core::proxy::ProxyServer;
+use noctegis_core::sandbox::{SandboxSpec, run_sandboxed};
 
 const EXIT_EGRESS_DENIED: u8 = 3;
 
 #[derive(Parser)]
 #[command(
-    name = "soteria",
+    name = "noctegis",
     version,
-    about = "Soteria — Sovereign Zero-Trust & Anti-Surveillance Security Mesh (Phase 1 MVP)",
+    about = "Noctegis — Sovereign Zero-Trust & Anti-Surveillance Security Mesh (Phase 1 MVP)",
     disable_help_subcommand = true
 )]
 struct Cli {
-    /// Soteria home directory (default: $SOTERIA_HOME, then $XDG_CONFIG_HOME/soteria, then ~/.config/soteria)
-    #[arg(long, global = true, env = "SOTERIA_HOME", value_name = "DIR")]
+    /// Noctegis home directory (default: $NOCTEGIS_HOME, then $XDG_CONFIG_HOME/noctegis, then ~/.config/noctegis)
+    #[arg(long, global = true, env = "NOCTEGIS_HOME", value_name = "DIR")]
     home: Option<PathBuf>,
 
     #[command(subcommand)]
@@ -34,7 +34,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum CliCommand {
-    /// Initialize policy.json and master.key in the Soteria home
+    /// Initialize policy.json and master.key in the Noctegis home
     Init {
         /// Overwrite existing policy and rotate the master key (invalidates existing decoys)
         #[arg(long)]
@@ -151,7 +151,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
-            eprintln!("soteria: error: {error}");
+            eprintln!("noctegis: error: {error}");
             ExitCode::from(1)
         }
     }
@@ -159,7 +159,7 @@ fn main() -> ExitCode {
 
 fn run() -> Result<u8> {
     let cli = Cli::parse();
-    let home = SoteriaHome::resolve(cli.home)?;
+    let home = NoctegisHome::resolve(cli.home)?;
 
     match cli.command {
         CliCommand::Init { force } => cmd_init(&home, force),
@@ -171,9 +171,9 @@ fn run() -> Result<u8> {
     }
 }
 
-fn cmd_init(home: &SoteriaHome, force: bool) -> Result<u8> {
+fn cmd_init(home: &NoctegisHome, force: bool) -> Result<u8> {
     let report = home.initialize(force)?;
-    println!("Soteria home: {}", home.root().display());
+    println!("Noctegis home: {}", home.root().display());
     println!(
         "policy: {} ({})",
         home.policy_path().display(),
@@ -196,12 +196,12 @@ fn cmd_init(home: &SoteriaHome, force: bool) -> Result<u8> {
         println!("Keep master.key private: it derives every decoy identity on this machine.");
     }
     println!(
-        "Next: `soteria doctor`, then `soteria firewall serve` and `soteria agent run -- <command>`."
+        "Next: `noctegis doctor`, then `noctegis firewall serve` and `noctegis agent run -- <command>`."
     );
     Ok(0)
 }
 
-fn cmd_firewall(home: &SoteriaHome, command: FirewallCommand) -> Result<u8> {
+fn cmd_firewall(home: &NoctegisHome, command: FirewallCommand) -> Result<u8> {
     let policy = home.load_policy()?;
     match command {
         FirewallCommand::Check { hosts } => {
@@ -244,7 +244,7 @@ fn cmd_firewall(home: &SoteriaHome, command: FirewallCommand) -> Result<u8> {
             let server = ProxyServer::bind(addr, &policy, home.clone())?;
             let bound = server.local_addr()?;
             eprintln!(
-                "soteria: firewall proxy listening on http://{bound} (point HTTP_PROXY/HTTPS_PROXY here; Ctrl-C to stop)"
+                "noctegis: firewall proxy listening on http://{bound} (point HTTP_PROXY/HTTPS_PROXY here; Ctrl-C to stop)"
             );
             server.serve(Arc::new(AtomicBool::new(false)))?;
             Ok(0)
@@ -252,7 +252,7 @@ fn cmd_firewall(home: &SoteriaHome, command: FirewallCommand) -> Result<u8> {
     }
 }
 
-fn cmd_decoy(home: &SoteriaHome, command: DecoyCommand) -> Result<u8> {
+fn cmd_decoy(home: &NoctegisHome, command: DecoyCommand) -> Result<u8> {
     match command {
         DecoyCommand::Bundle { app } => {
             let broker = DecoyBroker::load(home)?;
@@ -281,7 +281,7 @@ fn cmd_decoy(home: &SoteriaHome, command: DecoyCommand) -> Result<u8> {
             let _ = DecoyBroker::load(home)?;
             home.ensure_root()?;
             eprintln!(
-                "soteria: decoy broker listening on unix://{} (JSON lines; Ctrl-C to stop)",
+                "noctegis: decoy broker listening on unix://{} (JSON lines; Ctrl-C to stop)",
                 socket_path.display()
             );
             serve_decoy_broker(home, socket, Arc::new(AtomicBool::new(false)))?;
@@ -290,7 +290,7 @@ fn cmd_decoy(home: &SoteriaHome, command: DecoyCommand) -> Result<u8> {
     }
 }
 
-fn cmd_agent(home: &SoteriaHome, command: AgentCommand) -> Result<u8> {
+fn cmd_agent(home: &NoctegisHome, command: AgentCommand) -> Result<u8> {
     let policy = home.load_policy()?;
     let AgentCommand::Run {
         workdir,
@@ -333,7 +333,7 @@ fn cmd_agent(home: &SoteriaHome, command: AgentCommand) -> Result<u8> {
             )?;
             if outcome.timed_out {
                 eprintln!(
-                    "soteria: sandboxed command timed out after {timeout_secs}s and was killed"
+                    "noctegis: sandboxed command timed out after {timeout_secs}s and was killed"
                 );
             }
             Ok(outcome.shell_exit_code().clamp(0, 255) as u8)
@@ -357,7 +357,7 @@ fn program_label(command: &str) -> String {
         .to_string()
 }
 
-fn cmd_audit(home: &SoteriaHome, command: AuditCommand) -> Result<u8> {
+fn cmd_audit(home: &NoctegisHome, command: AuditCommand) -> Result<u8> {
     let AuditCommand::Tail { limit } = command;
     for event in read_tail(home, limit)? {
         println!("{}", serde_json::to_string(&event)?);
@@ -365,11 +365,11 @@ fn cmd_audit(home: &SoteriaHome, command: AuditCommand) -> Result<u8> {
     Ok(0)
 }
 
-fn cmd_doctor(home: &SoteriaHome) -> Result<u8> {
-    println!("Soteria doctor");
+fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
+    println!("Noctegis doctor");
     println!("  home: {}", home.root().display());
     if !home.is_initialized() {
-        println!("  status: NOT INITIALIZED — run `soteria init` first");
+        println!("  status: NOT INITIALIZED — run `noctegis init` first");
         return Ok(1);
     }
 

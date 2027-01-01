@@ -14,9 +14,9 @@ pub const AUDIT_FILE: &str = "audit.jsonl";
 pub const DECOY_SOCKET: &str = "decoy.sock";
 pub const WORKSPACE_DIR: &str = "workspace";
 
-/// Resolved Soteria home directory and paths within it.
+/// Resolved Noctegis home directory and paths within it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SoteriaHome {
+pub struct NoctegisHome {
     root: PathBuf,
 }
 
@@ -26,32 +26,32 @@ pub struct InitReport {
     pub key_created: bool,
 }
 
-impl SoteriaHome {
-    /// Resolve the home directory from an explicit override, `SOTERIA_HOME`,
-    /// `XDG_CONFIG_HOME/soteria`, or `~/.config/soteria`.
+impl NoctegisHome {
+    /// Resolve the home directory from an explicit override, `NOCTEGIS_HOME`,
+    /// `XDG_CONFIG_HOME/noctegis`, or `~/.config/noctegis`.
     pub fn resolve(override_path: Option<PathBuf>) -> Result<Self> {
         if let Some(path) = override_path {
             return Ok(Self::from_root(path));
         }
-        if let Ok(path) = std::env::var("SOTERIA_HOME") {
+        if let Ok(path) = std::env::var("NOCTEGIS_HOME") {
             if !path.is_empty() {
                 return Ok(Self::from_root(path));
             }
         }
         if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
             if !xdg.is_empty() {
-                return Ok(Self::from_root(PathBuf::from(xdg).join("soteria")));
+                return Ok(Self::from_root(PathBuf::from(xdg).join("noctegis")));
             }
         }
         if let Ok(home) = std::env::var("HOME") {
             if !home.is_empty() {
                 return Ok(Self::from_root(
-                    PathBuf::from(home).join(".config").join("soteria"),
+                    PathBuf::from(home).join(".config").join("noctegis"),
                 ));
             }
         }
         Err(Error::Other(
-            "cannot determine a home directory; pass --home or set SOTERIA_HOME".into(),
+            "cannot determine a home directory; pass --home or set NOCTEGIS_HOME".into(),
         ))
     }
 
@@ -201,11 +201,11 @@ mod tests {
     #[test]
     fn initialize_is_idempotent_and_force_rotates_key() {
         let dir = std::env::temp_dir().join(format!(
-            "soteria-home-test-{}-{}",
+            "noctegis-home-test-{}-{}",
             std::process::id(),
             crate::audit::now_unix_ms()
         ));
-        let home = SoteriaHome::from_root(&dir);
+        let home = NoctegisHome::from_root(&dir);
 
         let first = home.initialize(false).unwrap();
         assert!(first.policy_created && first.key_created);

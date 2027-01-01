@@ -1,5 +1,5 @@
 name: Hardware / platform test report
-description: Report results testing Soteria or its prerequisites on TPM, confidential computing, mobile, OT/SCADA, or non-x86 Linux
+description: Report results testing Noctegis or its prerequisites on TPM, confidential computing, mobile, OT/SCADA, or non-x86 Linux
 title: "test: "
 labels: ["hardware-testing", "help wanted"]
 body:
@@ -8,7 +8,7 @@ body:
       value: |
         Thank you for testing! The maintainer only has one x86_64 Linux laptop, so these reports directly shape later phases.
 
-        **Do not include private keys, attestation secrets, real customer data, or identifiable network details.** If you find a vulnerability, use [private vulnerability reporting](https://github.com/rdxhemadri/soteria/security/advisories/new) instead.
+        **Do not include private keys, attestation secrets, real customer data, or identifiable network details.** If you find a vulnerability, use [private vulnerability reporting](https://github.com/rdxhemadri/noctegis/security/advisories/new) instead.
   - type: dropdown
     id: platform
     attributes:
@@ -44,14 +44,14 @@ body:
       description: Commands, scripts, commit/version, or experimental features. Include the exact commit SHA if not testing a release.
       placeholder: |
         e.g. git checkout <sha>; cargo test --workspace --locked
-        and: cargo build --release --locked; ./target/release/soteria doctor
+        and: cargo build --release --locked; ./target/release/noctegis doctor
     validations:
       required: true
   - type: textarea
     id: results
     attributes:
       label: Results
-      description: What passed, what failed, what could not be tested and why. Include `soteria doctor` output and logs where useful.
+      description: What passed, what failed, what could not be tested and why. Include `noctegis doctor` output and logs where useful.
       render: text
     validations:
       required: true

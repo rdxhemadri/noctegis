@@ -1,12 +1,12 @@
 name: Bug report
-description: Report a reproducible bug in Soteria (do not use for security vulnerabilities)
+description: Report a reproducible bug in Noctegis (do not use for security vulnerabilities)
 title: "bug: "
 labels: ["bug", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Security issues:** do not file them here. Use [private vulnerability reporting](https://github.com/rdxhemadri/soteria/security/advisories/new) as described in [SECURITY.md](https://github.com/rdxhemadri/soteria/blob/main/SECURITY.md).
+        **Security issues:** do not file them here. Use [private vulnerability reporting](https://github.com/rdxhemadri/noctegis/security/advisories/new) as described in [SECURITY.md](https://github.com/rdxhemadri/noctegis/blob/main/SECURITY.md).
 
         Please search existing issues and Discussions first.
   - type: textarea
@@ -23,7 +23,7 @@ body:
       description: Exact commands or a minimal example. Remove secrets and personal data.
       placeholder: |
         1. cargo build --release --locked
-        2. soteria --home /tmp/soteria-test init
+        2. noctegis --home /tmp/noctegis-test init
         3. ...
       render: shell
     validations:
@@ -45,7 +45,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Soteria version or commit
+      label: Noctegis version or commit
       placeholder: "0.1.0-alpha.1 or git SHA"
     validations:
       required: true
@@ -76,7 +76,7 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: "Output of `soteria doctor`"
+      label: "Output of `noctegis doctor`"
       description: Optional, but very helpful for sandbox or setup problems. Remove anything you consider sensitive.
       render: text
   - type: checkboxes

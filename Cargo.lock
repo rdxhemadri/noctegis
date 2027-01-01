@@ -230,6 +230,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
+name = "noctegis-cli"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "clap",
+ "noctegis-core",
+ "serde_json",
+]
+
+[[package]]
+name = "noctegis-core"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "hex",
+ "hmac",
+ "landlock",
+ "libc",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+]
+
+[[package]]
 name = "once_cell_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -305,29 +328,6 @@ dependencies = [
  "cfg-if",
  "cpufeatures",
  "digest",
-]
-
-[[package]]
-name = "soteria-cli"
-version = "0.1.0-alpha.1"
-dependencies = [
- "clap",
- "serde_json",
- "soteria-core",
-]
-
-[[package]]
-name = "soteria-core"
-version = "0.1.0-alpha.1"
-dependencies = [
- "hex",
- "hmac",
- "landlock",
- "libc",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
 ]
 
 [[package]]

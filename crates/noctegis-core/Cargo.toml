@@ -1,12 +1,12 @@
 [package]
-name = "soteria-core"
+name = "noctegis-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "Core policy, decoy, DLP, audit, proxy, and sandbox engine for Soteria"
+description = "Core policy, decoy, DLP, audit, proxy, and sandbox engine for Noctegis"
 
 [dependencies]
 hex.workspace = true

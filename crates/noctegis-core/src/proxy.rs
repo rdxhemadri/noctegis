@@ -16,7 +16,7 @@ use crate::audit::{AuditEvent, append_event};
 use crate::dlp::scan_secrets;
 use crate::egress::EgressEngine;
 use crate::error::{Error, Result};
-use crate::home::SoteriaHome;
+use crate::home::NoctegisHome;
 use crate::policy::Policy;
 
 const MAX_HEADER_BYTES: usize = 64 * 1024;
@@ -32,13 +32,13 @@ const TUNNEL_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 pub struct ProxyServer {
     listener: TcpListener,
     engine: EgressEngine,
-    home: SoteriaHome,
+    home: NoctegisHome,
     block_secrets: bool,
     max_body_bytes: usize,
 }
 
 impl ProxyServer {
-    pub fn bind(listen: SocketAddr, policy: &Policy, home: SoteriaHome) -> Result<Self> {
+    pub fn bind(listen: SocketAddr, policy: &Policy, home: NoctegisHome) -> Result<Self> {
         let engine = EgressEngine::from_policy(policy)?;
         let listener = TcpListener::bind(listen)
             .map_err(|e| Error::Proxy(format!("cannot bind {listen}: {e}")))?;
@@ -94,7 +94,7 @@ impl ProxyServer {
 fn handle_connection(
     mut stream: TcpStream,
     engine: &EgressEngine,
-    home: &SoteriaHome,
+    home: &NoctegisHome,
     block_secrets: bool,
     max_body_bytes: usize,
 ) -> io::Result<()> {
@@ -109,7 +109,7 @@ fn handle_connection(
             let _ = respond(
                 &mut stream,
                 "431 Request Header Fields Too Large",
-                "Request headers exceed Soteria's limit.\n",
+                "Request headers exceed Noctegis's limit.\n",
                 &[],
             );
             return Ok(());
@@ -301,7 +301,7 @@ fn handle_connect(
     request: RequestHead,
     extra: Vec<u8>,
     engine: &EgressEngine,
-    home: &SoteriaHome,
+    home: &NoctegisHome,
 ) -> io::Result<()> {
     let (host, port) = match parse_authority(&request.target, Some(443)) {
         Ok(parsed) => parsed,
@@ -334,10 +334,10 @@ fn handle_connect(
             &mut stream,
             "403 Forbidden",
             &format!(
-                "Blocked by Soteria egress policy: {} ({target})\n",
+                "Blocked by Noctegis egress policy: {} ({target})\n",
                 decision.reason
             ),
-            &[("X-Soteria-Decision", "deny")],
+            &[("X-Noctegis-Decision", "deny")],
         );
         return Ok(());
     }
@@ -382,7 +382,8 @@ fn handle_connect(
     upstream.set_read_timeout(Some(TUNNEL_IDLE_TIMEOUT))?;
     upstream.set_write_timeout(Some(TUNNEL_IDLE_TIMEOUT))?;
 
-    stream.write_all(b"HTTP/1.1 200 Connection Established\r\nProxy-Agent: Soteria/0.1\r\n\r\n")?;
+    stream
+        .write_all(b"HTTP/1.1 200 Connection Established\r\nProxy-Agent: Noctegis/0.1\r\n\r\n")?;
     stream.flush()?;
     relay(stream, upstream, &extra)
 }
@@ -417,7 +418,7 @@ fn handle_http(
     request: RequestHead,
     extra: Vec<u8>,
     engine: &EgressEngine,
-    home: &SoteriaHome,
+    home: &NoctegisHome,
     block_secrets: bool,
     max_body_bytes: usize,
 ) -> io::Result<()> {
@@ -488,10 +489,10 @@ fn handle_http(
             &mut stream,
             "403 Forbidden",
             &format!(
-                "Blocked by Soteria egress policy: {} ({target})\n",
+                "Blocked by Noctegis egress policy: {} ({target})\n",
                 decision.reason
             ),
-            &[("X-Soteria-Decision", "deny")],
+            &[("X-Noctegis-Decision", "deny")],
         );
         return Ok(());
     }
@@ -522,7 +523,7 @@ fn handle_http(
         let _ = respond(
             &mut stream,
             "501 Not Implemented",
-            "Request bodies using Transfer-Encoding are not supported by Soteria's proxy.\n",
+            "Request bodies using Transfer-Encoding are not supported by Noctegis's proxy.\n",
             &[],
         );
         return Ok(());
@@ -548,7 +549,7 @@ fn handle_http(
                     &format!(
                         "Request body exceeds the inspectable limit of {max_body_bytes} bytes.\n"
                     ),
-                    &[("X-Soteria-Decision", "deny")],
+                    &[("X-Noctegis-Decision", "deny")],
                 );
                 return Ok(());
             }
@@ -588,10 +589,10 @@ fn handle_http(
                 &mut stream,
                 "403 Forbidden",
                 &format!(
-                    "Blocked by Soteria DLP: outbound request contains {}\n",
+                    "Blocked by Noctegis DLP: outbound request contains {}\n",
                     hits.join(", ")
                 ),
-                &[("X-Soteria-Decision", "deny")],
+                &[("X-Noctegis-Decision", "deny")],
             );
             return Ok(());
         }
@@ -701,7 +702,7 @@ fn build_scan_buffer(request: &RequestHead, body: &[u8]) -> Vec<u8> {
 
 fn audit_or_fail(
     stream: &mut TcpStream,
-    home: &SoteriaHome,
+    home: &NoctegisHome,
     action: &str,
     target: &str,
     decision: &str,

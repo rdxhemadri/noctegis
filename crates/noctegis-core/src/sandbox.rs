@@ -62,7 +62,7 @@ pub struct SandboxSpec {
     /// Extra read-only paths granted to the agent (absolute paths).
     pub read_only_paths: Vec<PathBuf>,
     /// A directory tree that must never be inside the granted workspace
-    /// (the Soteria home, which holds the master key and policy).
+    /// (the Noctegis home, which holds the master key and policy).
     pub protected_root: Option<PathBuf>,
     /// Program and arguments, with `command[0]` being the executable.
     pub command: Vec<String>,
@@ -129,7 +129,7 @@ pub fn run_sandboxed(spec: &SandboxSpec) -> Result<SandboxOutcome> {
                     .into(),
             ));
         }
-        // A read-only grant on an ancestor would expose the Soteria home
+        // A read-only grant on an ancestor would expose the Noctegis home
         // (master key, policy, audit log) even though it is not the workdir.
         if let Some(protected) = &protected_canonical {
             if protected.starts_with(&path) {

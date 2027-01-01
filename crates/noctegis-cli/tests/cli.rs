@@ -11,7 +11,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
 fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_soteria")
+    env!("CARGO_BIN_EXE_noctegis")
 }
 
 struct TempHome {
@@ -21,7 +21,7 @@ struct TempHome {
 impl TempHome {
     fn new(label: &str) -> Self {
         let root = std::env::temp_dir().join(format!(
-            "soteria-cli-{label}-{}-{}-{}",
+            "noctegis-cli-{label}-{}-{}-{}",
             std::process::id(),
             NEXT_ID.fetch_add(1, Ordering::Relaxed),
             SystemTime::now()
@@ -39,7 +39,7 @@ impl TempHome {
             .arg(&self.root)
             .args(args)
             .output()
-            .expect("run soteria")
+            .expect("run noctegis")
     }
 
     fn init(&self) {
@@ -283,7 +283,7 @@ fn agent_run_confines_writes_and_blocks_home_reads_and_timeouts() {
         "hi\n"
     );
 
-    // Reading the Soteria master key from inside the sandbox must fail.
+    // Reading the Noctegis master key from inside the sandbox must fail.
     let key = home.root.join("master.key");
     let key_hex = fs::read_to_string(&key).unwrap();
     let key_secret = key_hex.trim();

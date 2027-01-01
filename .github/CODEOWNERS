@@ -1,4 +1,4 @@
-# Soteria code owners
+# Noctegis code owners
 # Single maintainer while the project is in alpha. Co-maintainers and security
 # reviewers are wanted — see GOVERNANCE.md. Update this file as they join.
 
@@ -8,9 +8,10 @@
 /.github/ @rdxhemadri
 /SECURITY.md @rdxhemadri
 /.github/workflows/ @rdxhemadri
-/crates/soteria-core/src/sandbox.rs @rdxhemadri
-/crates/soteria-core/src/proxy.rs @rdxhemadri
-/crates/soteria-core/src/decoy.rs @rdxhemadri
-/crates/soteria-core/src/policy.rs @rdxhemadri
+/crates/noctegis-core/src/sandbox.rs @rdxhemadri
+/crates/noctegis-core/src/proxy.rs @rdxhemadri
+/crates/noctegis-core/src/decoy.rs @rdxhemadri
+/crates/noctegis-core/src/policy.rs @rdxhemadri
 /scripts/verify-reproducible-build.sh @rdxhemadri
 /scripts/generate-sbom.py @rdxhemadri
+/scripts/check_dco.py @rdxhemadri
