@@ -15,6 +15,10 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 - Proxy: require `Content-Length` to be canonical ASCII decimal digits; values such as `+5`, `0x5`, or `5 5` are rejected with `400` and never forwarded (T-EG-05).
 - `decoy serve` now probes an existing socket before removing it and refuses to replace a live broker's socket, preventing another process from orphaning a running broker and hijacking the path (T-DC-06).
 
+### Fixed
+
+- `audit tail` now scans `audit.jsonl` backwards in bounded chunks (max 16 MiB scanned, 64 KiB max line) instead of loading the whole file into memory, and refuses a symlinked audit file.
+
 ### Added
 
 - Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
