@@ -21,6 +21,24 @@ The single-maintainer model is a **known risk** (bus factor, review bandwidth, t
 concentration). The maintainer is actively looking for co-maintainers and an
 independent security reviewer. See "Becoming a maintainer" below.
 
+## Repository controls (as of 2027-01-01)
+
+- **`main` is ruleset-protected with no bypass actors.** Every change, including from
+  the maintainer, goes through a pull request. Force pushes and deletion are blocked,
+  required CI checks must pass, review conversations must be resolved, and stale
+  approvals are dismissed on new pushes.
+- **Solo-maintainer review setting:** required approvals are currently `0` so the sole
+  maintainer can merge their own PRs after required checks pass. As soon as a second
+  maintainer joins, raise required approvals to `1` and enable CODEOWNERS review for
+  security-sensitive paths.
+- **Release tags `v*`** are protected against updates and deletion.
+- **Actions supply chain:** workflow actions are pinned to full commit SHAs, GitHub
+  Actions SHA pinning is enforced, the default `GITHUB_TOKEN` is read-only, workflows
+  cannot approve pull requests, and fork PR workflows require approval before running.
+- **Security and quality:** secret scanning with push protection, Dependabot alerts and
+  security updates, CodeQL default setup (Actions + Rust), and private vulnerability
+  reporting are enabled.
+
 ## Decision process
 
 ### Routine changes (code, docs, tests, CI)

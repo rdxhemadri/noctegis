@@ -123,13 +123,16 @@ come with a test only if it changes matching behavior. Prefer proposing user-lev
 - **Commit messages:** short imperative subject, optional body explaining why and
   security impact. Conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`, `test:`,
   `chore:`) are appreciated but not mandatory.
-- **Branches:** create a topic branch from `main`; do not force-push shared branches.
+- **Branches:** create a topic branch from `main`; direct pushes to `main` are blocked
+  by ruleset for everyone, including the maintainer. Do not force-push shared branches.
 - **PR description:** fill in the template: what changed, why, how tested, security
   impact, related issue, and confirmation of DCO and docs updates. Use `Closes #123`
   where appropriate.
-- **Reviews:** at least one maintainer review is required (and for security-sensitive
-  changes, ideally a second reviewer). Address review comments or explain disagreement;
-  maintainers may squash-merge. Be patient — this is volunteer-run.
+- **Reviews:** while there is one maintainer, the maintainer merges their own PRs after
+  required checks pass (`0` required approvals). Once co-maintainers join, one maintainer
+  approval becomes required (and CODEOWNERS review for security-sensitive paths).
+  Address review comments or explain disagreement; maintainers may squash-merge. Be
+  patient — this is volunteer-run.
 - **AI-assisted contributions:** allowed, but you are responsible for understanding,
   testing, and signing off on the result. Disclose substantial AI generation in the PR
   description and do not paste unreviewed code or claims.
