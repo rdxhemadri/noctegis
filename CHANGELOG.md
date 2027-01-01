@@ -8,6 +8,11 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ## Unreleased
 
+### Security
+
+- Tighten a pre-existing Noctegis home directory to `0700` during `init`, and make `doctor` verify ownership and modes of the home, `master.key`, and `audit.jsonl` (T-CL-01).
+- Open `policy.json`, `master.key`, and `audit.jsonl` with `O_NOFOLLOW | O_CLOEXEC` and apply file modes through the opened descriptor; symlinks are refused and pre-existing looser audit/key files are corrected on write (T-CL-02, T-CL-05).
+
 ### Added
 
 - Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).

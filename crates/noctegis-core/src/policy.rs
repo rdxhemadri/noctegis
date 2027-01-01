@@ -150,7 +150,19 @@ impl Policy {
     }
 
     pub fn load(path: &Path) -> Result<Self> {
-        let raw = std::fs::read_to_string(path)
+        use std::io::Read;
+        use std::os::unix::fs::OpenOptionsExt;
+
+        let mut file = std::fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(crate::home::NOFOLLOW_FLAGS)
+            .open(path)
+            .map_err(|e| match e.raw_os_error() {
+                Some(libc::ELOOP) => crate::home::open_nofollow_error(path, e),
+                _ => Error::Config(format!("cannot read policy at {}: {e}", path.display())),
+            })?;
+        let mut raw = String::new();
+        file.read_to_string(&mut raw)
             .map_err(|e| Error::Config(format!("cannot read policy at {}: {e}", path.display())))?;
         Self::from_json_str(&raw)
     }

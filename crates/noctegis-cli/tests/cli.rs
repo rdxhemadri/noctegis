@@ -136,6 +136,68 @@ fn init_creates_locked_home_and_doctor_reports_ready() {
 }
 
 #[test]
+fn init_tightens_preexisting_home_and_doctor_checks_permissions() {
+    let home = TempHome::new("perms");
+    fs::set_permissions(&home.root, fs::Permissions::from_mode(0o755)).unwrap();
+    home.init();
+    assert_eq!(
+        fs::metadata(&home.root).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+
+    // A loosened home directory must fail doctor with a fix hint.
+    fs::set_permissions(&home.root, fs::Permissions::from_mode(0o755)).unwrap();
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(!out.status.success(), "{stdout}");
+    assert!(stdout.contains("home permissions: FAILED"), "{stdout}");
+    assert!(stdout.contains("chmod 700"), "{stdout}");
+    fs::set_permissions(&home.root, fs::Permissions::from_mode(0o700)).unwrap();
+
+    // A world-readable master.key must fail doctor.
+    let key = home.root.join("master.key");
+    fs::set_permissions(&key, fs::Permissions::from_mode(0o644)).unwrap();
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(!out.status.success(), "{stdout}");
+    assert!(stdout.contains("master.key"), "{stdout}");
+    fs::set_permissions(&key, fs::Permissions::from_mode(0o600)).unwrap();
+
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "doctor should recover: {stdout}");
+    assert!(stdout.contains("home permissions: OK"), "{stdout}");
+}
+
+#[test]
+fn symlinked_home_files_are_refused() {
+    use std::os::unix::fs::symlink;
+
+    let home = TempHome::new("symlink");
+    let target = home.root.join("target.txt");
+    fs::write(&target, "untouched").unwrap();
+    symlink(&target, home.root.join("master.key")).unwrap();
+
+    let out = home.run(&["init"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "{stdout} {stderr}");
+    assert!(stderr.contains("symbolic link"), "{stderr}");
+    assert_eq!(fs::read_to_string(&target).unwrap(), "untouched");
+
+    // A policy symlink is refused too.
+    let home2 = TempHome::new("symlink-policy");
+    let target2 = home2.root.join("target.json");
+    fs::write(&target2, "untouched").unwrap();
+    symlink(&target2, home2.root.join("policy.json")).unwrap();
+    let out = home2.run(&["init"]);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "{out:?}");
+    assert!(stderr.contains("symbolic link"), "{stderr}");
+    assert_eq!(fs::read_to_string(&target2).unwrap(), "untouched");
+}
+
+#[test]
 fn firewall_check_returns_allow_deny_and_exit_codes() {
     let home = TempHome::new("check");
     home.init();
