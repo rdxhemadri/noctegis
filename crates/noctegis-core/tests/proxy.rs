@@ -399,3 +399,40 @@ fn rejects_malformed_requests_without_reaching_upstream() {
         "{response}"
     );
 }
+
+#[test]
+fn rejects_noncanonical_content_length_without_reaching_upstream() {
+    let temp = TempHome::new(None);
+    let (upstream, rx) = spawn_http_upstream("should not be reached");
+    let proxy = RunningProxy::start(&temp.home);
+
+    for value in ["+5", "-1", "0x5", "5 5", "5,5", ""] {
+        let request = format!(
+            "POST http://{upstream}/upload HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: {value}\r\n\r\nhello"
+        );
+        let response = send_raw(proxy.addr, &request);
+        assert!(
+            response.starts_with("HTTP/1.1 400 Bad Request"),
+            "Content-Length {value:?} produced: {response}"
+        );
+    }
+    assert!(
+        rx.try_recv().is_err(),
+        "an ambiguous Content-Length request reached the upstream"
+    );
+
+    let response = send_raw(
+        proxy.addr,
+        &format!(
+            "POST http://{upstream}/upload HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\nhello"
+        ),
+    );
+    assert!(
+        response.starts_with("HTTP/1.1 400 Bad Request"),
+        "duplicate Content-Length produced: {response}"
+    );
+    assert!(
+        rx.try_recv().is_err(),
+        "a duplicate Content-Length request reached the upstream"
+    );
+}
