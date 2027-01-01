@@ -1,0 +1,14 @@
+# Rust build output
+/target/
+**/target/
+
+# Generated SBOMs and release artifacts
+/dist/
+/sbom/
+*.cdx.json
+*.cdx.xml
+*.sbom.json
+
+# Local scratch files
+*.log
+.DS_Store
