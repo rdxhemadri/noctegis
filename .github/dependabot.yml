@@ -11,6 +11,13 @@ updates:
     groups:
       cargo-minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # sha2 0.11 and hmac 0.13 move to digest 0.11 and need code changes.
+      # Revisit both together in a deliberate crypto-dependency review.
+      - dependency-name: sha2
+        versions: [">= 0.11.0"]
+      - dependency-name: hmac
+        versions: [">= 0.13.0"]
 
   - package-ecosystem: github-actions
     directory: "/"
