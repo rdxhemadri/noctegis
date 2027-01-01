@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use noctegis_core::audit::read_tail;
 use noctegis_core::home::NoctegisHome;
@@ -435,4 +435,53 @@ fn rejects_noncanonical_content_length_without_reaching_upstream() {
         rx.try_recv().is_err(),
         "a duplicate Content-Length request reached the upstream"
     );
+}
+
+#[test]
+fn enforces_connection_cap_and_releases_slots() {
+    let mut policy = Policy::default();
+    policy.proxy.max_connections = 1;
+    let temp = TempHome::new(Some(policy));
+    let proxy = RunningProxy::start(&temp.home);
+
+    // Hold the only slot open with a partial request so the handler is still
+    // reading headers.
+    let mut held = TcpStream::connect(proxy.addr).unwrap();
+    held.set_write_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    held.write_all(b"GET http://example.com/ HTTP/1.1\r\nHost: example.com\r\n")
+        .unwrap();
+    held.flush().unwrap();
+    thread::sleep(Duration::from_millis(150));
+
+    let response = send_raw(
+        proxy.addr,
+        "GET http://example.com/ HTTP/1.1\r\nHost: example.com\r\n\r\n",
+    );
+    assert!(
+        response.starts_with("HTTP/1.1 503 Service Unavailable"),
+        "{response}"
+    );
+    assert!(
+        response.to_ascii_lowercase().contains("retry-after: 1"),
+        "{response}"
+    );
+
+    // Closing the first connection frees the slot; the proxy must recover.
+    drop(held);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let response = send_raw(
+            proxy.addr,
+            "CONNECT www.google-analytics.com:443 HTTP/1.1\r\nHost: www.google-analytics.com:443\r\n\r\n",
+        );
+        if response.starts_with("HTTP/1.1 403 Forbidden") {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "connection slot was not released; last response: {response}"
+        );
+        thread::sleep(Duration::from_millis(50));
+    }
 }

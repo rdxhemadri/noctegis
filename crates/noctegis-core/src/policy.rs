@@ -38,12 +38,16 @@ impl Default for Policy {
 pub struct ProxyConfig {
     /// Address the local HTTP/CONNECT proxy listens on.
     pub listen: String,
+    /// Maximum number of concurrent client connections served by the proxy.
+    /// Connections beyond this limit receive `503 Service Unavailable`.
+    pub max_connections: usize,
 }
 
 impl Default for ProxyConfig {
     fn default() -> Self {
         Self {
             listen: "127.0.0.1:8787".to_string(),
+            max_connections: 256,
         }
     }
 }
@@ -182,6 +186,12 @@ impl Policy {
             ))
         })?;
 
+        if !(1..=4096).contains(&self.proxy.max_connections) {
+            return Err(Error::Config(
+                "proxy.max_connections must be between 1 and 4096".into(),
+            ));
+        }
+
         if self.decoy.ttl_secs == 0 {
             return Err(Error::Config(
                 "decoy.ttl_secs must be greater than 0".into(),
@@ -242,6 +252,14 @@ mod tests {
 
         let mut policy = Policy::default();
         policy.proxy.listen = "not-an-address".into();
+        assert!(policy.validate().is_err());
+
+        let mut policy = Policy::default();
+        policy.proxy.max_connections = 0;
+        assert!(policy.validate().is_err());
+
+        let mut policy = Policy::default();
+        policy.proxy.max_connections = 4097;
         assert!(policy.validate().is_err());
 
         let mut policy = Policy::default();
