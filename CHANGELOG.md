@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Before 1.0, minor versions may include breaking changes; they are called out below.
 
-## [Unreleased]
+## Unreleased
 
 ### Added
 
@@ -15,7 +15,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 - Repository hardening: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, issue forms, pull request template, CODEOWNERS, Dependabot.
 - Documentation: `README.md`, RFC-0001 (architecture, threat model, phased roadmap), `docs/threat-model.md`, `docs/MVP.md`, `docs/NAMING.md`, `ROADMAP.md`.
 
-## [0.1.0-alpha.1] - 2027-01-01
+## 0.1.0-alpha.1 - 2027-01-01
 
 First public alpha: a narrow Linux endpoint MVP with three working pieces and an audit trail.
 
@@ -52,5 +52,3 @@ the proxy is cooperative (not transparent or kernel-wide); HTTPS/CONNECT is host
 decoy values are not yet injected into applications or kernel interfaces; the sandbox is a process sandbox, not a VM, and does not
 limit memory or surviving detached processes; the audit log is not signed or tamper-evident; nothing has been externally audited.
 
-[Unreleased]: https://github.com/rdxhemadri/soteria/compare/v0.1.0-alpha.1...HEAD
-[0.1.0-alpha.1]: https://github.com/rdxhemadri/soteria/releases/tag/v0.1.0-alpha.1
