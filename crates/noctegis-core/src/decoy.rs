@@ -299,7 +299,28 @@ pub fn serve_decoy_broker(
 fn remove_stale_socket(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.file_type().is_socket() => {
-            fs::remove_file(path).map_err(|e| Error::io(path, e))
+            // A socket file on disk may still have a live broker behind it.
+            // Unlinking it then would orphan that broker and let new clients
+            // connect to ours instead (socket hijack / DoS). Only replace
+            // sockets that actively refuse connections (stale after SIGKILL).
+            match UnixStream::connect(path) {
+                Ok(_) => Err(Error::Decoy(format!(
+                    "refusing to replace {}: a decoy broker is already listening on it",
+                    path.display()
+                ))),
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        std::io::ErrorKind::ConnectionRefused | std::io::ErrorKind::NotFound
+                    ) =>
+                {
+                    fs::remove_file(path).map_err(|e| Error::io(path, e))
+                }
+                Err(e) => Err(Error::Decoy(format!(
+                    "refusing to replace {}: cannot determine whether a broker is live ({e})",
+                    path.display()
+                ))),
+            }
         }
         Ok(_) => Err(Error::Decoy(format!(
             "refusing to remove {}: it exists and is not a Unix socket",

@@ -281,6 +281,19 @@ fn decoy_broker_issues_isolated_decoys_and_audits_without_values() {
     assert_eq!(response["bundle"]["mac"], bundle["mac"]);
     assert_eq!(response["bundle"]["smbios_uuid"], bundle["smbios_uuid"]);
 
+    // A second broker must refuse to replace a live socket, and the first
+    // broker must keep serving requests (T-DC-06).
+    let second = home.run(&["decoy", "serve"]);
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert!(
+        !second.status.success(),
+        "second broker should fail: {second:?}"
+    );
+    assert!(stderr.contains("already listening"), "{stderr}");
+    let response = broker_request(&socket, r#"{"app":"firefox"}"#);
+    assert_eq!(response["ok"], true, "{response}");
+    assert_eq!(response["bundle"]["mac"], bundle["mac"]);
+
     let response = broker_request(&socket, r#"{"app":"firefox","kind":"disk-serial"}"#);
     assert_eq!(response["ok"], true, "{response}");
     assert_eq!(response["value"], bundle["disk_serial"]);
