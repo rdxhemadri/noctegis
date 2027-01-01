@@ -1,0 +1,70 @@
+name: Feature or design proposal
+description: Suggest an improvement, new capability, or RFC topic for Soteria
+title: "proposal: "
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For large architecture, cryptography, or security-claim changes, read [RFC-0001](https://github.com/rdxhemadri/soteria/blob/main/docs/rfc/0001-architecture-and-threat-model.md) and [ROADMAP.md](https://github.com/rdxhemadri/soteria/blob/main/ROADMAP.md) first. Consider opening a Discussion for early ideas.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / threat being addressed
+      description: What problem or threat does this solve? Who benefits (individuals, journalists, banks, OT operators, etc.)?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior, interface, or design. Note alternatives considered.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and threat-model impact
+      description: What new trust assumptions, attack surface, dependencies, or guarantees does this introduce? Does any current claim need to change?
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Which layer or phase does this relate to?
+      multiple: true
+      options:
+        - Layer 1 — Endpoint & Hardware Privacy Shield
+        - Layer 2 — Sovereign AI & Agent Containment
+        - Layer 3 — Financial & Critical Infrastructure Shield
+        - Layer 4 — Self-Evolving Adversarial Engine
+        - Layer 5 — Hardware-Rooted Trust & Supply Chain
+        - Docs, community, build, or CI
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Can you help implement or test this?
+      options:
+        - Yes, I can implement it
+        - Yes, I can test on my hardware
+        - Yes, I can review / provide domain expertise
+        - No, just suggesting
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links, prior art, hardware/testbed details, or references.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and Discussions.
+          required: true
+        - label: I understand Soteria is pre-1.0 and design-stage items may need an RFC.
+          required: true

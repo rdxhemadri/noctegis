@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly run so new RustSec advisories and MSRV drift are noticed even without pushes.
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  lint:
+    name: Format and clippy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable with rustfmt and clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (warnings denied)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    name: Tests (Rust ${{ matrix.rust }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: [stable, "1.85.0"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust ${{ matrix.rust }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ matrix.rust }}
+
+      - name: Relax Ubuntu 24.04 unprivileged user namespace restriction
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          uname -r
+          cat /sys/kernel/security/lsm || true
+
+      - name: Run workspace tests
+        run: cargo test --workspace --locked
+
+  supply-chain:
+    name: SBOM, reproducible build, audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Generate and validate CycloneDX SBOM
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate-sbom.py
+          export SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
+          python3 scripts/generate-sbom.py --output dist/soteria.cdx.json
+          python3 scripts/generate-sbom.py --output dist/soteria.cdx.repeat.json
+          cmp dist/soteria.cdx.json dist/soteria.cdx.repeat.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          sbom = json.loads(Path("dist/soteria.cdx.json").read_text(encoding="utf-8"))
+          assert sbom["bomFormat"] == "CycloneDX", sbom["bomFormat"]
+          assert sbom["specVersion"] == "1.5", sbom["specVersion"]
+          assert sbom["serialNumber"].startswith("urn:uuid:"), sbom["serialNumber"]
+          root_ref = sbom["metadata"]["component"]["bom-ref"]
+          component_refs = {c["bom-ref"] for c in sbom["components"]}
+          assert sbom["components"], "SBOM has no components"
+          assert len(component_refs) == len(sbom["components"]), "duplicate bom-ref"
+          refs = component_refs | {root_ref}
+          for entry in sbom["dependencies"]:
+              assert entry["ref"] in refs, entry["ref"]
+              for dep in entry.get("dependsOn", []):
+                  assert dep in refs, dep
+          print(f"SBOM valid: {len(component_refs)} components, {len(sbom['dependencies'])} dependency entries")
+          PY
+          rm dist/soteria.cdx.repeat.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: soteria-sbom
+          path: dist/soteria.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify reproducible release build
+        run: ./scripts/verify-reproducible-build.sh
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+
+      - name: Audit dependencies against RustSec advisories
+        run: cargo audit

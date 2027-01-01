@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability (private)
+    url: https://github.com/rdxhemadri/soteria/security/advisories/new
+    about: Report suspected vulnerabilities privately. Never open a public issue for them.
+  - name: Questions, ideas, and design discussion
+    url: https://github.com/rdxhemadri/soteria/discussions
+    about: Ask questions, propose designs, or share hardware-testing plans in Discussions.
+  - name: Threat model and RFC-0001
+    url: https://github.com/rdxhemadri/soteria/blob/main/docs/threat-model.md
+    about: Read what Phase 1 does and does not protect against before reporting a known limitation.

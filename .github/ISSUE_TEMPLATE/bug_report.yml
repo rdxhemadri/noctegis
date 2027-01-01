@@ -1,0 +1,92 @@
+name: Bug report
+description: Report a reproducible bug in Soteria (do not use for security vulnerabilities)
+title: "bug: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues:** do not file them here. Use [private vulnerability reporting](https://github.com/rdxhemadri/soteria/security/advisories/new) as described in [SECURITY.md](https://github.com/rdxhemadri/soteria/blob/main/SECURITY.md).
+
+        Please search existing issues and Discussions first.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands or a minimal example. Remove secrets and personal data.
+      placeholder: |
+        1. cargo build --release --locked
+        2. soteria --home /tmp/soteria-test init
+        3. ...
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / logs
+      description: Paste relevant output. Never paste `master.key`, decoy values from a real deployment, tokens, or private data.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Soteria version or commit
+      placeholder: "0.1.0-alpha.1 or git SHA"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS, kernel, architecture
+      placeholder: "e.g. Arch Linux, Linux 7.3.11 x86_64"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      multiple: true
+      options:
+        - firewall serve / check
+        - DLP
+        - decoy broker / CLI
+        - agent run / sandbox
+        - audit
+        - init / doctor
+        - build, CI, SBOM, scripts
+        - docs
+        - other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "Output of `soteria doctor`"
+      description: Optional, but very helpful for sandbox or setup problems. Remove anything you consider sensitive.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and Discussions.
+          required: true
+        - label: This report does not contain a suspected security vulnerability (those go through private reporting).
+          required: true
+        - label: I removed secrets, personal data, and real decoy identifiers from logs.
+          required: true

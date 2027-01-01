@@ -1,0 +1,16 @@
+# Soteria code owners
+# Single maintainer while the project is in alpha. Co-maintainers and security
+# reviewers are wanted — see GOVERNANCE.md. Update this file as they join.
+
+* @rdxhemadri
+
+# Security-sensitive areas (require extra review once a security reviewer exists)
+/.github/ @rdxhemadri
+/SECURITY.md @rdxhemadri
+/.github/workflows/ @rdxhemadri
+/crates/soteria-core/src/sandbox.rs @rdxhemadri
+/crates/soteria-core/src/proxy.rs @rdxhemadri
+/crates/soteria-core/src/decoy.rs @rdxhemadri
+/crates/soteria-core/src/policy.rs @rdxhemadri
+/scripts/verify-reproducible-build.sh @rdxhemadri
+/scripts/generate-sbom.py @rdxhemadri
