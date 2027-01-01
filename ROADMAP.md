@@ -62,8 +62,8 @@ profiles, and protect the Noctegis home from same-user apps.
       socket.
 - [ ] TPM 2.0 sealing of `master.key` (and optionally policy) to PCR state, with
       recovery/rotation UX; fallback for machines without TPM documented honestly.
-- [ ] Tighten existing home permissions on `init` and verify them in `doctor`
-      (address T-CL-01); open key/audit files with `O_NOFOLLOW` where practical.
+- [x] Tighten existing home permissions on `init` and verify them in `doctor`
+      (address T-CL-01); open key/audit files with `O_NOFOLLOW` (T-CL-02).
 - [ ] Memory hygiene: zeroize key material where feasible, document residual CLI
       exposure.
 

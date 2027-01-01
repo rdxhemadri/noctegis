@@ -373,6 +373,16 @@ fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
         return Ok(1);
     }
 
+    let permission_issues = home.permission_issues();
+    if permission_issues.is_empty() {
+        println!("  home permissions: OK (owner-only home, 0600 key/audit)");
+    } else {
+        for issue in &permission_issues {
+            println!("  home permissions: FAILED — {issue}");
+        }
+        return Ok(1);
+    }
+
     let policy = match home.load_policy() {
         Ok(policy) => {
             println!(

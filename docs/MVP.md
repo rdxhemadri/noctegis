@@ -46,17 +46,20 @@ that order) selects the Noctegis home. `noctegis init` creates:
 
 | Path | Purpose | Mode |
 | --- | --- | --- |
-| `<home>/` | Noctegis home | `0700` when created by `init` |
+| `<home>/` | Noctegis home | `0700` (created or tightened by `init`) |
 | `policy.json` | All configuration | `0644` inside the home |
 | `master.key` | 256-bit hex master key for decoy derivation | `0600` |
-| `audit.jsonl` | Append-only JSONL audit metadata (created on first event) | `0600` |
+| `audit.jsonl` | Append-only JSONL audit metadata (created on first event) | `0600` (enforced on append) |
 | `decoy.sock` | Decoy broker socket (created by `decoy serve`) | `0600` |
 | `workspace/` | Default sandbox workspace | created on demand |
 
-`noctegis init` is idempotent: existing valid files are kept. `noctegis init --force`
-replaces `policy.json` and rotates `master.key`, which invalidates every previously
-issued decoy. `noctegis doctor` verifies the home, policy, key, decoy derivation, and
-runs a `/bin/true` sandbox self-test.
+`noctegis init` is idempotent: existing valid files are kept, and an existing home
+directory is tightened to `0700`. Symlinks at `policy.json`, `master.key` or
+`audit.jsonl` are refused. `noctegis init --force` replaces `policy.json` and rotates
+`master.key`, which invalidates every previously issued decoy. `noctegis doctor`
+verifies the home permissions (home `0700`, `master.key` and `audit.jsonl` `0600`,
+owned by the current user), policy, key, decoy derivation, and runs a `/bin/true`
+sandbox self-test; it exits non-zero with a `chmod` hint when modes are too loose.
 
 ```bash
 noctegis --home ~/.config/noctegis init
