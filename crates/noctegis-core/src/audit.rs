@@ -1,6 +1,8 @@
 use std::fs::{self, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::os::unix::io::AsRawFd;
+use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -73,9 +75,48 @@ pub fn append_event(home: &NoctegisHome, event: &AuditEvent) -> Result<()> {
     // audit log with looser permissions too (T-CL-05).
     file.set_permissions(fs::Permissions::from_mode(0o600))
         .map_err(|e| Error::io(&path, e))?;
-    let line = serde_json::to_string(event)?;
-    writeln!(file, "{line}").map_err(|e| Error::io(&path, e))?;
+    // Serialize writers (the broker handles clients concurrently) and write
+    // the whole line in one call so events can never interleave.
+    let _lock = ExclusiveFileLock::acquire(&file, &path)?;
+    let mut line = serde_json::to_string(event)?;
+    line.push('\n');
+    file.write_all(line.as_bytes())
+        .map_err(|e| Error::io(&path, e))?;
     Ok(())
+}
+
+/// Advisory exclusive `flock` held for the duration of an append. The lock is
+/// released automatically when the file descriptor is closed, and explicitly
+/// on drop.
+struct ExclusiveFileLock {
+    fd: std::os::unix::io::RawFd,
+}
+
+impl ExclusiveFileLock {
+    fn acquire(file: &fs::File, path: &Path) -> Result<Self> {
+        let fd = file.as_raw_fd();
+        loop {
+            // SAFETY: `flock` only operates on the valid open descriptor.
+            let ret = unsafe { libc::flock(fd, libc::LOCK_EX) };
+            if ret == 0 {
+                return Ok(Self { fd });
+            }
+            let error = std::io::Error::last_os_error();
+            if error.kind() == std::io::ErrorKind::Interrupted {
+                continue;
+            }
+            return Err(Error::io(path, error));
+        }
+    }
+}
+
+impl Drop for ExclusiveFileLock {
+    fn drop(&mut self) {
+        // SAFETY: the caller keeps the file open until the end of the append.
+        unsafe {
+            libc::flock(self.fd, libc::LOCK_UN);
+        }
+    }
 }
 
 /// Maximum bytes scanned from the end of the audit log by [`read_tail`].
@@ -283,6 +324,32 @@ mod tests {
         let err = append_event(&home, &event).unwrap_err().to_string();
         assert!(err.contains("symbolic link"), "{err}");
         assert_eq!(fs::read_to_string(&target).unwrap(), "keep");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn concurrent_appends_never_interleave_lines() {
+        let (home, dir) = temp_home("concurrent");
+        let mut threads = Vec::new();
+        for t in 0..8 {
+            let home = home.clone();
+            threads.push(std::thread::spawn(move || {
+                for i in 0..25 {
+                    append_event(&home, &event(&format!("t{t}-i{i}.example"))).unwrap();
+                }
+            }));
+        }
+        for handle in threads {
+            handle.join().unwrap();
+        }
+
+        let raw = fs::read_to_string(home.audit_path()).unwrap();
+        let lines: Vec<&str> = raw.lines().collect();
+        assert_eq!(lines.len(), 200);
+        for line in lines {
+            serde_json::from_str::<AuditEvent>(line).unwrap_or_else(|e| panic!("{e}: {line}"));
+        }
 
         let _ = fs::remove_dir_all(&dir);
     }

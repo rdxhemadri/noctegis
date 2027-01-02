@@ -12,6 +12,7 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use hmac::{Hmac, Mac};
@@ -253,8 +254,16 @@ impl DecoyResponse {
     }
 }
 
+/// Maximum number of broker clients handled at once. Clients beyond this
+/// limit receive a `busy` response instead of spawning more threads (T-DC-07).
+const MAX_BROKER_CLIENTS: usize = 32;
+
 /// Serve decoy requests on `<home>/decoy.sock` (or `socket_override`) until
 /// `shutdown` is set. The socket is created with mode 0600.
+///
+/// Each accepted client is handled on its own thread (up to
+/// [`MAX_BROKER_CLIENTS`]) so a slow or idle client cannot block requests
+/// from other apps (T-DC-07).
 pub fn serve_decoy_broker(
     home: &NoctegisHome,
     socket_override: Option<PathBuf>,
@@ -274,18 +283,32 @@ pub fn serve_decoy_broker(
         .set_nonblocking(true)
         .map_err(|e| Error::io(&socket_path, e))?;
 
+    let mut clients: Vec<JoinHandle<()>> = Vec::new();
+
     while !shutdown.load(Ordering::Relaxed) {
+        reap_finished_clients(&mut clients);
         match listener.accept() {
             Ok((stream, _addr)) => {
-                handle_broker_client(stream, home, &broker);
+                if clients.len() >= MAX_BROKER_CLIENTS {
+                    reject_busy(stream);
+                    continue;
+                }
+                let client_home = home.clone();
+                let client_broker = broker.clone();
+                clients.push(thread::spawn(move || {
+                    handle_broker_client(stream, &client_home, &client_broker);
+                }));
             }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                std::thread::sleep(Duration::from_millis(20));
+                thread::sleep(Duration::from_millis(20));
             }
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
             Err(e) => {
                 drop(listener);
                 let _ = fs::remove_file(&socket_path);
+                for handle in clients {
+                    let _ = handle.join();
+                }
                 return Err(Error::io(&socket_path, e));
             }
         }
@@ -293,7 +316,35 @@ pub fn serve_decoy_broker(
 
     drop(listener);
     let _ = fs::remove_file(&socket_path);
+    for handle in clients {
+        let _ = handle.join();
+    }
     Ok(())
+}
+
+/// Join client threads that already finished and keep the cap counting only
+/// live handlers.
+fn reap_finished_clients(clients: &mut Vec<JoinHandle<()>>) {
+    let mut live = Vec::with_capacity(clients.len());
+    for handle in clients.drain(..) {
+        if handle.is_finished() {
+            let _ = handle.join();
+        } else {
+            live.push(handle);
+        }
+    }
+    *clients = live;
+}
+
+/// Answer a client over the concurrency cap without reading its request.
+fn reject_busy(mut stream: UnixStream) {
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+    let response = DecoyResponse::error("decoy broker is busy; retry shortly");
+    if let Ok(mut json) = serde_json::to_string(&response) {
+        json.push('\n');
+        let _ = stream.write_all(json.as_bytes());
+        let _ = stream.flush();
+    }
 }
 
 fn remove_stale_socket(path: &Path) -> Result<()> {
