@@ -314,6 +314,32 @@ fn parse_content_length(value: &str) -> Option<usize> {
     value.parse::<usize>().ok()
 }
 
+/// The only expectation this proxy understands (RFC 9110 §10.1.1).
+enum Expectation {
+    None,
+    Continue,
+}
+
+/// Parse `Expect` header values. Only a single `100-continue` token is
+/// accepted; anything else fails closed with `417 Expectation Failed`.
+fn parse_expectation(request: &RequestHead) -> std::result::Result<Expectation, &'static str> {
+    let values = request.header_values("expect");
+    if values.is_empty() {
+        return Ok(Expectation::None);
+    }
+    let tokens: Vec<&str> = values
+        .iter()
+        .flat_map(|value| value.split(','))
+        .map(str::trim)
+        .filter(|token| !token.is_empty())
+        .collect();
+    if tokens.len() == 1 && tokens[0].eq_ignore_ascii_case("100-continue") {
+        Ok(Expectation::Continue)
+    } else {
+        Err("unsupported Expect header value")
+    }
+}
+
 fn is_hop_by_hop(name: &str) -> bool {
     matches!(
         name,
@@ -379,6 +405,16 @@ fn handle_connect(
     engine: &EgressEngine,
     home: &NoctegisHome,
 ) -> io::Result<()> {
+    if !request.header_values("expect").is_empty() {
+        let _ = respond(
+            &mut stream,
+            "417 Expectation Failed",
+            "Expect is not supported for CONNECT requests.\n",
+            &[],
+        );
+        return Ok(());
+    }
+
     let (host, port) = match parse_authority(&request.target, Some(443)) {
         Ok(parsed) => parsed,
         Err(message) => {
@@ -666,6 +702,36 @@ fn handle_http(
         None => None,
     };
 
+    let expectation = match parse_expectation(&request) {
+        Ok(expectation) => expectation,
+        Err(message) => {
+            if !audit_or_fail(
+                &mut stream,
+                home,
+                &action,
+                &target,
+                "deny",
+                "unsupported_expectation",
+            )? {
+                return Ok(());
+            }
+            let _ = respond(
+                &mut stream,
+                "417 Expectation Failed",
+                &format!("{message}.\n"),
+                &[("X-Noctegis-Decision", "deny")],
+            );
+            return Ok(());
+        }
+    };
+
+    // Validate framing and policy before inviting the client to send the body,
+    // so an oversized or denied request gets its final error without a stall.
+    if matches!(expectation, Expectation::Continue) && request.version == "HTTP/1.1" {
+        stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n")?;
+        stream.flush()?;
+    }
+
     let mut body = Vec::new();
     if let Some(length) = content_length {
         body.reserve(length);
@@ -718,7 +784,8 @@ fn handle_http(
         format!("{} {} {}\r\n", request.method, origin_path, request.version).as_bytes(),
     );
     for (name, value) in &request.headers {
-        if name == "host" || is_hop_by_hop(name) {
+        // `Expect` is consumed by the proxy; it is never forwarded upstream.
+        if name == "host" || name == "expect" || is_hop_by_hop(name) {
             continue;
         }
         out.extend_from_slice(format!("{name}: {value}\r\n").as_bytes());
