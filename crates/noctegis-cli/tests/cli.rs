@@ -170,6 +170,48 @@ fn init_tightens_preexisting_home_and_doctor_checks_permissions() {
 }
 
 #[test]
+fn doctor_warns_on_non_loopback_listen_and_fails_on_writable_policy() {
+    let home = TempHome::new("doctor-policy");
+    home.init();
+
+    // Non-loopback listen addresses are valid config but must be called out.
+    let policy_path = home.root.join("policy.json");
+    let mut policy: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&policy_path).unwrap()).unwrap();
+    policy["proxy"]["listen"] = serde_json::json!("0.0.0.0:8787");
+    fs::write(&policy_path, serde_json::to_string_pretty(&policy).unwrap()).unwrap();
+
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "doctor should warn, not fail: {stdout}"
+    );
+    assert!(stdout.contains("warning:"), "{stdout}");
+    assert!(stdout.contains("not a loopback address"), "{stdout}");
+    assert!(stdout.contains("--allow-non-loopback"), "{stdout}");
+
+    // A group/world-writable policy is a failure with a fix hint.
+    fs::set_permissions(&policy_path, fs::Permissions::from_mode(0o664)).unwrap();
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(!out.status.success(), "{stdout}");
+    assert!(stdout.contains("home permissions: FAILED"), "{stdout}");
+    assert!(
+        stdout.contains("policy.json") && stdout.contains("group/world-writable"),
+        "{stdout}"
+    );
+
+    fs::set_permissions(&policy_path, fs::Permissions::from_mode(0o644)).unwrap();
+    let out = home.run(&["doctor"]);
+    assert!(
+        out.status.success(),
+        "{:?}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+}
+
+#[test]
 fn symlinked_home_files_are_refused() {
     use std::os::unix::fs::symlink;
 
