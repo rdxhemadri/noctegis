@@ -34,7 +34,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 - CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).
 - Repository hardening: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, issue forms, pull request template, CODEOWNERS, Dependabot.
 - Repository hardening (Noctegis pass): `DCO sign-off` and `Dependency review` workflows and required checks; advisory OpenSSF Scorecard analysis (SARIF upload); protected `release` environment restricted to `v*` tags with maintainer approval.
-- Documentation: `README.md`, RFC-0001 (architecture, threat model, phased roadmap), `docs/threat-model.md`, `docs/MVP.md`, `docs/NAMING.md`, `ROADMAP.md`.
+- Documentation: `README.md`, RFC-0001 (architecture, threat model, phased roadmap), `docs/threat-model.md`, `docs/MVP.md`, `docs/REPRODUCIBLE_BUILDS.md`, `docs/NAMING.md`, `ROADMAP.md`.
 
 ### Changed
 

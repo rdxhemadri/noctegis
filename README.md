@@ -84,6 +84,7 @@ The full walkthrough, policy reference, broker protocol, and limitations are in 
 - [RFC-0001: Architecture, Threat Model, and Phased Roadmap](docs/rfc/0001-architecture-and-threat-model.md)
 - [Threat model](docs/threat-model.md)
 - [Phase 1 MVP guide](docs/MVP.md)
+- [Reproducible builds and SBOM verification](docs/REPRODUCIBLE_BUILDS.md)
 - [Roadmap](ROADMAP.md)
 - [Naming and name conflicts](docs/NAMING.md)
 - [Support](SUPPORT.md) · [Community guide](docs/COMMUNITY.md) · [Contributing](CONTRIBUTING.md)
