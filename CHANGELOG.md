@@ -21,6 +21,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Added
 
+- `noctegis doctor` now warns when `proxy.listen` is a non-loopback address (which would require `--allow-non-loopback` on an unauthenticated proxy) and fails when `policy.json` is group- or world-writable.
 - Proxy: `proxy.max_connections` policy field (default `256`, range 1–4096) caps concurrent client connections; excess connections receive `503 Service Unavailable` with `Retry-After: 1` (T-EG-10).
 - Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
 - CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).
