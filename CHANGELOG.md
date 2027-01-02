@@ -10,6 +10,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Security
 
+- New audit events are HMAC-SHA256 hash-chained (`seq`, `prev_hash`, `hash`) with a domain-separated subkey derived from `master.key`; appends serialize on `audit.lock` and fail closed if the log tail is malformed or fails verification. Legacy v1 lines remain readable and are counted as unchained (T-EG-11).
 - Tighten a pre-existing Noctegis home directory to `0700` during `init`, and make `doctor` verify ownership and modes of the home, `master.key`, and `audit.jsonl` (T-CL-01).
 - Open `policy.json`, `master.key`, and `audit.jsonl` with `O_NOFOLLOW | O_CLOEXEC` and apply file modes through the opened descriptor; symlinks are refused and pre-existing looser audit/key files are corrected on write (T-CL-02, T-CL-05).
 - Proxy: require `Content-Length` to be canonical ASCII decimal digits; values such as `+5`, `0x5`, or `5 5` are rejected with `400` and never forwarded (T-EG-05).
@@ -21,6 +22,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Added
 
+- `noctegis audit verify [--from N]` streams the audit log with bounded memory and detects modified, reordered, or missing events, sequence gaps, unknown or partial chain fields, and legacy lines after the chain; `--from N` verifies a rotated/archived segment starting at sequence N.
 - Proxy: `proxy.max_connections` policy field (default `256`, range 1–4096) caps concurrent client connections; excess connections receive `503 Service Unavailable` with `Retry-After: 1` (T-EG-10).
 - Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
 - CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).

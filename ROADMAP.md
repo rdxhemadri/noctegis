@@ -109,7 +109,10 @@ profiles, and protect the Noctegis home from same-user apps.
 
 ### 2.6 Audit and releases
 
-- [ ] Hash-chained and signed audit log; verify command; rotation/retention policy.
+- [x] Hash-chained, HMAC-signed audit events with `noctegis audit verify [--from N]`;
+      legacy v1 lines stay readable and are reported as unchained.
+- [ ] Audit log size-based rotation/retention (`audit.max_bytes`, kept segments) and
+      external head anchoring to detect tail truncation and whole-file replacement.
 - [ ] Signed commits/tags and releases; SLSA-style provenance; pin GitHub Actions by
       commit SHA; document independent rebuild verification.
 - [ ] Implement `cargo deny`/`cargo vet` (or equivalent) policy if maintainers find it
