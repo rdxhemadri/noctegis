@@ -258,6 +258,9 @@ is:
 - `SHA256SUMS` — checksums for the downloadable assets
 - `noctegis-<version>.cdx.json` — the CycloneDX SBOM generated at the tagged commit
 
+The `v0.1.0-alpha.2` release notes record the toolchain, container image digest,
+`SOURCE_DATE_EPOCH`, and SHA-256 hashes used for that release.
+
 To compare:
 
 1. Download the binary, `SHA256SUMS`, SBOM, and release notes from GitHub Releases

@@ -1,104 +1,123 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Noctegis — Sovereign Zero-Trust & Anti-Surveillance Security Mesh" width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
+  <a href="ROADMAP.md"><img alt="Status: Phase 1 alpha" src="https://img.shields.io/badge/status-Phase%201%20alpha-orange.svg"></a>
+  <a href="https://github.com/rdxhemadri/noctegis/releases/tag/v0.1.0-alpha.2"><img alt="Version: 0.1.0-alpha.2" src="https://img.shields.io/badge/version-0.1.0--alpha.2-orange.svg"></a>
+  <a href="https://github.com/rdxhemadri/noctegis/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rdxhemadri/noctegis/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.rust-lang.org"><img alt="Rust 1.85+" src="https://img.shields.io/badge/rust-1.85%2B-blue.svg"></a>
+</p>
+
 # Noctegis
 
-**The open-source Sovereign Zero-Trust & Anti-Surveillance Security Mesh — built for everyone, from one person's laptop to critical national infrastructure.**
+**The open-source Sovereign Zero-Trust & Anti-Surveillance Security Mesh** — one shield for the individual and for critical national infrastructure.
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Status: Phase 1 alpha](https://img.shields.io/badge/status-Phase%201%20alpha-orange.svg)](ROADMAP.md)
-[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-blue.svg)](https://www.rust-lang.org)
+Noctegis is an air-gap-ready security fabric built on one rule: **zero implicit trust** in any app, hardware vendor, cloud provider, or AI model. It starts with three things you can run on Linux today — a zero-telemetry egress firewall, per-app machine-ID decoys, and a sandboxed local AI agent runner — tied together by a tamper-evident audit log. The larger mission extends the same core to VM-grade agent containment, formally verified OT/SCADA guardrails, post-quantum identity, and hardware-rooted attestation.
 
-Named **Noctegis** — from Latin *noctis* ("of night") and Greek *aigis* ("shield"), pronounced /nok-TEE-jis/. See [docs/NAMING.md](docs/NAMING.md) for the naming decision and collision checks.
+Named from Latin *noctis* ("of night") and Greek *aigis* ("shield") — see [docs/NAMING.md](docs/NAMING.md).
 
-## Goal
+> [!IMPORTANT]
+> **Status: Phase 1 alpha `0.1.0-alpha.2` — not audited, not production-ready.** Phase 1 is a narrow Linux endpoint MVP tested on one machine. Do not rely on it as the only control for high-risk activity or critical systems. Everything beyond the endpoint MVP is architecture and roadmap, not shipped code. Read [what Noctegis does and does not defend against](docs/threat-model.md) before deploying.
 
-Protect critical national infrastructure — banks, defense, nuclear, and energy — while defending every individual against invasive telemetry, fingerprinting, and AI-enabled visual and acoustic surveillance.
+**For individuals, journalists, and activists** on a single Linux laptop; **for startups and engineering teams** protecting secrets and running local agents; and, as later phases mature, **for banks, defense, energy, and nuclear operators** who need air-gapped, attested controls.
 
-Noctegis is a decentralized, air-gap-ready defense platform with one unified core: **zero implicit trust** in any software, hardware vendor, cloud provider, or AI model. It is open source (Apache-2.0) and meant to be used, audited, and shaped by everyone.
+## See it run
 
-> **Status: Phase 1 alpha (`0.1.0-alpha.1`).** A narrow Linux endpoint MVP is implemented and tested on this machine. It is **not independently audited and not production-ready** — do not rely on it as the only control for high-risk threats or critical systems yet. The broader layers below are architecture and roadmap, not shipped code. See [docs/rfc/0001-architecture-and-threat-model.md](docs/rfc/0001-architecture-and-threat-model.md) for the full design and [docs/threat-model.md](docs/threat-model.md) for what Phase 1 does and does not defend against.
+<p align="center">
+  <a href="docs/assets/terminal-demo.png"><img src="docs/assets/terminal-demo.png" alt="Real Noctegis CLI session: init, doctor, firewall check, decoy identities, sandboxed agent run, and audit verify" width="100%"></a>
+</p>
+
+<p align="center"><sub>Real output from the release binary. Captured transcript: <a href="docs/assets/transcripts/terminal.txt"><code>docs/assets/transcripts/terminal.txt</code></a> · rendered by <a href="scripts/render-assets.py"><code>scripts/render-assets.py</code></a>.</sub></p>
 
 ## What works today
 
-| Component | Implemented in Phase 1 | Deliberately not yet |
+| Piece | Shipped in Phase 1 | Honest limits |
 | --- | --- | --- |
-| **Zero-telemetry egress firewall** | Local HTTP/CONNECT proxy; blocks a curated telemetry/analytics/crash-reporting catalog by default; explicit allow/deny overrides; allowlist mode; outbound secret DLP for inspectable plain-HTTP requests; body-size limits; fail-closed audit | Not a transparent or kernel-wide firewall: apps must use `HTTP_PROXY`/`HTTPS_PROXY` or target the proxy. HTTPS is tunnelled with host-level policy only (no TLS interception). No DNS/QUIC/non-HTTP interception, no signature matching |
-| **Per-app machine-ID decoys** | HMAC-SHA256-derived, rotating decoy MAC, SMBIOS UUID, disk serial, GPU serial, and canvas seed per app; CLI and a `0600` local Unix-socket broker; issuance audit without values | Kernel/runtime hooks that actually feed these decoys to apps and browser fingerprint surfaces. Today an app or integration must request decoys from the broker |
-| **Sandboxed local AI agent runner** | Rootless Linux sandbox: fresh user + network namespace, Landlock filesystem allowlist, cleared environment, private `HOME`/`TMPDIR`, resource limits, wall-clock timeout with process-group kill; fails closed if confinement is unavailable | A VM boundary. This is a process sandbox sharing the host kernel. Firecracker microVMs / Wasm, MCP/tool mediation, intent monitoring, and GPU support are Phase 3 |
-| **Auditable operations** | Metadata-only JSONL audit trail (`0600`); `noctegis doctor` self-test; fail-closed behavior when logging fails | Tamper-evidence/signing, remote log sink, retention policies |
-| **Verifiable supply chain** | CI (fmt, clippy, tests, audit), CycloneDX SBOM generation, reproducible build check | Signed releases, SLSA attestations, TPM/PQC attestation |
+| **Egress firewall** (`noctegis firewall`) | Local HTTP/CONNECT proxy on `127.0.0.1:8787`; 58-entry telemetry catalog; explicit allow/deny and allowlist mode; outbound secret DLP on plain HTTP; strict RFC 9110 parsing; `Expect: 100-continue`; connection cap returning `503`. | Cooperative: apps must use `HTTP_PROXY`/`HTTPS_PROXY` and can bypass it. HTTPS is host-level only — no TLS interception, DNS, or QUIC policy yet. |
+| **Decoy identities** (`noctegis decoy`) | Per-app, per-kind HMAC-SHA256 decoys for MAC, SMBIOS UUID, disk/GPU serial, and canvas seed; rotating epochs; `0600` Unix-socket broker with concurrent workers; issuance audited without values. | Decoys are issued, not injected into apps or the kernel yet. Apps must ask the broker or CLI. |
+| **Agent sandbox** (`noctegis agent run`) | Rootless user + network namespaces, Landlock filesystem allowlist, cleared environment, rlimits, wall-clock timeout + process-group kill; fails closed when confinement is unavailable. | A process sandbox sharing the host kernel, not a VM. No seccomp, memory limit, or cgroup containment for detached children yet. |
+| **Audit & supply chain** (`noctegis audit`) | Metadata-only JSONL log with `flock` single-write appends, HMAC-SHA256 hash chain, fail-closed tail checks, `audit verify [--from N]`, and `doctor` self-test; CI, CycloneDX SBOM, two-build reproducibility check. | Same-user malware or root can read `master.key` and recompute or truncate the log. No rotation, external anchor, or signed releases yet. |
 
-Everything else in the architecture — sensor countermeasures, TPM 2.0 and post-quantum attestation, microVM agent containment, OT/SCADA guardrails, formal verification, ZK federated threat intelligence — is **design-stage** in [RFC-0001](docs/rfc/0001-architecture-and-threat-model.md). [ROADMAP.md](ROADMAP.md) lists the phases, exit criteria, and open work.
+## Architecture
+
+<p align="center">
+  <a href="docs/assets/architecture.png"><img src="docs/assets/architecture.png" alt="Noctegis architecture: Phase 1 implemented components and the Phase 2–5 roadmap" width="100%"></a>
+</p>
+
+<p align="center"><sub>Shipped Phase 1 components and the roadmap, shown honestly. <a href="docs/assets/architecture.png">Open full size ↗</a></sub></p>
+
+The full design in [RFC-0001](docs/rfc/0001-architecture-and-threat-model.md) is organized into five layers:
+
+- **1 · Endpoint & Hardware Privacy Shield** — zero-telemetry egress firewall, per-app machine-ID decoys, sensor countermeasures, media sanitization. *Today: cooperative proxy, DLP, decoys, audit. Phase 2: kernel/runtime enforcement, DNS/QUIC, real decoy delivery.*
+- **2 · Sovereign AI & Agent Containment** — offline local models, cryptographic agent sandboxes, MCP/tool mediation. *Today: rootless process sandbox runner. Phase 3: Firecracker microVM / Wasm backends and capability mediation.*
+- **3 · Financial & Critical Infrastructure Shield** — fraud and deepfake defense, formally verified OT/SCADA guardrails, post-quantum cryptography. *Design-stage; needs sector co-maintainers and testbeds.*
+- **4 · Self-Evolving Adversarial Engine** — continuous automated red-teaming and zero-knowledge federated threat intelligence. *Research.*
+- **5 · Hardware-Rooted Trust & Supply Chain** — TPM 2.0 and confidential-computing attestation, PQC identity, reproducible builds, open SBOMs. *Today: CI, SBOM, reproducible-build guide. Phases 2–3: TPM/PQC attestation.*
 
 ## Quick start (Linux)
 
-Requirements: Linux 5.13+ with Landlock and unprivileged user namespaces (tested on Linux 7.3), Rust 1.85+ (tested on 1.101). No root is needed for the endpoint tools.
+Requirements: Linux 5.13+ with Landlock and unprivileged user namespaces, Rust 1.85+ (MSRV), no root required.
 
 ```bash
 cargo build --release --locked
 export PATH="$PWD/target/release:$PATH"
 
 # 1. Create policy.json and a 0600 master.key, then self-test
-noctegis --home ~/.config/noctegis init
-noctegis --home ~/.config/noctegis doctor
+noctegis init && noctegis doctor
 
-# 2. Run the egress firewall proxy (foreground; Ctrl-C to stop)
-noctegis --home ~/.config/noctegis firewall serve
-
-# 3. In another shell, check policy and route traffic through it
-noctegis firewall check www.google-analytics.com   # DENY (exit 3)
+# 2. Run the egress firewall (foreground; Ctrl-C to stop)
+noctegis firewall serve
+# In another shell — offline policy check and proxied traffic:
+noctegis firewall check www.google-analytics.com example.com   # DENY / ALLOW, exit 3
 HTTP_PROXY=http://127.0.0.1:8787 HTTPS_PROXY=http://127.0.0.1:8787 your-app
 
-# 4. Decoy identities for an app
+# 3. Per-app decoy machine identity and a sandboxed local agent
 noctegis decoy bundle --app firefox
-noctegis decoy get --app firefox --kind mac
-
-# 5. Run a local AI agent/tool with no network and only a workspace
 noctegis agent run -- /bin/sh -c 'echo hello > out.txt && cat out.txt'
 
-# 6. Inspect metadata-only audit events
+# 4. Inspect the metadata-only audit log and verify its hash chain
 noctegis audit tail --limit 20
+noctegis audit verify
 ```
 
-The full walkthrough, policy reference, broker protocol, and limitations are in [docs/MVP.md](docs/MVP.md). `./scripts/demo.sh` runs a local, network-free smoke tour of all three MVP pieces.
+`./scripts/demo.sh` runs a network-free tour of all of this in a throwaway home. The full walkthrough, policy reference, broker protocol, and limits are in [docs/MVP.md](docs/MVP.md).
 
-## Architecture — five layers
+## Tamper-evident audit, with honest limits
 
-| Layer | Scope | Status |
-| --- | --- | --- |
-| **1. Endpoint & Hardware Privacy Shield** | Zero-telemetry egress firewall, per-app machine-ID decoys, sensor countermeasures, media sanitization | **Phase 1 partial:** proxy, DLP, audit, decoy broker/CLI. Phase 2: kernel/runtime enforcement, DNS/TLS coverage, sensor countermeasures research |
-| **2. Sovereign AI & Agent Containment** | Offline local models, cryptographic agent sandboxing, prompt-injection/tool-poisoning defense | **Phase 1 partial:** rootless sandbox runner. Phase 3: microVM/Wasm containment, capability policy, MCP/tool mediation |
-| **3. Financial & Critical Infrastructure Shield** | Local fraud/behavioral defense, formally verified OT/SCADA guardrails, post-quantum cryptography everywhere | **Phase 4** (with banking and OT domain experts; no code yet) |
-| **4. Self-Evolving Adversarial Engine** | Continuous automated red-teaming, ZK federated threat intelligence | **Phase 5** (research; no code yet) |
-| **5. Hardware-Rooted Trust & Supply Chain** | TPM 2.0 / confidential-computing attestation, PQC identity, reproducible builds, open SBOMs | **Phase 1 partial:** CI, SBOM, reproducible build check. Phases 2–3: TPM/PQC attestation |
+<p align="center">
+  <a href="docs/assets/audit-tamper.png"><img src="docs/assets/audit-tamper.png" alt="Real audit verify session: clean log verifies, then modifying one event fails verification at line 2" width="100%"></a>
+</p>
 
-### Who it is for
+<p align="center"><sub>A real run: one field in event 2 was modified, and <code>audit verify</code> fails at line 2. Captured transcript: <a href="docs/assets/transcripts/audit-tamper.txt"><code>docs/assets/transcripts/audit-tamper.txt</code></a>.</sub></p>
 
-| Sector / user | Deployment footprint | Primary protection | Status |
-| --- | --- | --- | --- |
-| Individuals, journalists, activists | Local Rust daemon + browser/OS privacy integration | Telemetry blocking, machine-ID decoys, agent containment | Alpha CLI (Linux) |
-| Startups & tech firms | Single-binary proxy + sandbox runner, later Kubernetes sidecar | Secret-leak prevention, offline agent execution | Alpha CLI (Linux) |
-| Banks & financial institutions | Later HA cluster + HSM/PQC integration | AI-led fraud, deepfake authorization bypass, ledger tampering | Design only — needs domain experts |
-| Defense, nuclear & government | Later air-gapped appliance + verified OT guardrails + attestation | Deterministic OT/SCADA protection, zero external calls, attested zero trust | Design only — needs domain experts and hardware testers |
+Every appended event chains to the previous one with HMAC-SHA256 (`seq`, `prev_hash`, `hash`) and fails closed if the tail is malformed or tampered. `noctegis audit verify` detects modified, reordered, or missing events, sequence gaps, and legacy lines after the chain. **The key (`master.key`) lives on the same machine**, so same-user malware or root can recompute or truncate the log, and there is no external anchor or rotation yet — record the printed head hash off-host if you need truncation detection. Details: [docs/MVP.md §4](docs/MVP.md#4-tamper-evident-audit-log).
 
-## Documentation
+## Verify what you run
 
-- [RFC-0001: Architecture, Threat Model, and Phased Roadmap](docs/rfc/0001-architecture-and-threat-model.md)
-- [Threat model](docs/threat-model.md)
-- [Phase 1 MVP guide](docs/MVP.md)
-- [Reproducible builds and SBOM verification](docs/REPRODUCIBLE_BUILDS.md)
-- [Roadmap](ROADMAP.md)
-- [Naming and name conflicts](docs/NAMING.md)
-- [Support](SUPPORT.md) · [Community guide](docs/COMMUNITY.md) · [Contributing](CONTRIBUTING.md)
-- [Governance](GOVERNANCE.md) · [Security policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [Citation metadata](CITATION.cff)
+- **[Reproducible builds and SBOM](docs/REPRODUCIBLE_BUILDS.md)** — how to rebuild the release binary twice, check the CycloneDX SBOM against `Cargo.lock`, and compare a downloaded release (`noctegis-<version>-x86_64-unknown-linux-gnu`, `SHA256SUMS`, `noctegis-<version>.cdx.json`) with your own rebuild.
+- **[Threat model](docs/threat-model.md)** — every control, its status, and the abuse cases it does not cover. **[MVP guide](docs/MVP.md)** — operator guide and policy reference.
+- **Security reports** — privately via [SECURITY.md](SECURITY.md), never a public issue.
 
-## Help wanted
+## Roadmap and help wanted
 
-Noctegis is currently maintained by one person and is looking for co-maintainers, security reviewers, domain experts, and hardware testers. You do not need to be a cryptography expert to help — threat-model review, docs, test cases, and reproducible-build checks are just as valuable. See the [call for co-maintainers and security reviewers](https://github.com/rdxhemadri/noctegis/issues/5).
+[ROADMAP.md](ROADMAP.md) lists phases, exit criteria, and open work. **Next is Phase 2 — endpoint hardening:** TPM-sealed keys, kernel/cgroup egress enforcement, real decoy delivery, seccomp and memory/PID limits, audit rotation with external anchoring, and signed releases.
 
-- **Hardware testing:** TPM 2.0, AMD SEV-SNP, Intel TDX, ARM CCA, mobile/Android, OT/SCADA testbeds, banking/HSM testbeds, microVM hosts, and non-x86 Linux. The maintainer only has one Linux laptop, so these need community testers before their phases start. See the pinned [hardware-testing issue](https://github.com/rdxhemadri/noctegis/issues/4).
-- **Engineering:** kernel/runtime decoy delivery (eBPF/namespaces), kernel-wide egress enforcement, TLS inspection design, Firecracker/Wasm sandbox backend, PQC, formal verification for OT rules.
-- **Everything else:** read [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labeled `help wanted` or `good first issue`, or open a [Discussion](https://github.com/rdxhemadri/noctegis/discussions) with a proposal.
+Noctegis is maintained by one person and needs co-maintainers, security reviewers, domain experts, and hardware testers:
 
-No CLA is required; contributions are accepted under the Apache-2.0 license with a DCO sign-off. Security reports go through [private vulnerability reporting](SECURITY.md), never public issues.
+- **Hardware testers** — TPM 2.0, AMD SEV-SNP, Intel TDX, ARM CCA, mobile, OT/SCADA, banking/HSM, non-x86 Linux: see the pinned [hardware-testing issue](https://github.com/rdxhemadri/noctegis/issues/4).
+- **Design feedback** — the default-deny loopback/private/metadata egress policy is open for comment in [Discussion #87](https://github.com/rdxhemadri/noctegis/discussions/87).
+- **Contributors** — pick an issue labeled `good first issue` or `help wanted`, or review [CONTRIBUTING.md](CONTRIBUTING.md). DCO sign-off only; no CLA. Security reviewers and co-maintainers: [issue #5](https://github.com/rdxhemadri/noctegis/issues/5).
+
+No contribution is too small — threat-model review, test cases, docs, and independent rebuild checks matter as much as kernel or cryptography work.
+
+## Documentation and community
+
+- **Start here:** [MVP guide](docs/MVP.md) · [Threat model](docs/threat-model.md) · [RFC-0001](docs/rfc/0001-architecture-and-threat-model.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+- **Build & release:** [Reproducible builds + SBOM](docs/REPRODUCIBLE_BUILDS.md) · [Naming notes](docs/NAMING.md) · [Citation metadata](CITATION.cff)
+- **Community:** [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Community guide](docs/COMMUNITY.md) · [Governance](GOVERNANCE.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Discussions](https://github.com/rdxhemadri/noctegis/discussions)
+- **Security:** [Security policy](SECURITY.md) · [Private vulnerability reporting](https://github.com/rdxhemadri/noctegis/security/advisories/new)
 
 ## License
 

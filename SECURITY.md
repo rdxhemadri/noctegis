@@ -14,7 +14,7 @@ releases exist, on the latest pre-release line only.
 | Version | Supported |
 | --- | --- |
 | `main` (development) | Best effort |
-| `0.1.x-alpha` | Best effort while current |
+| `0.1.0-alpha.2` (latest pre-release) | Best effort while current |
 | Anything older | No |
 
 ## Reporting a vulnerability
@@ -90,7 +90,11 @@ We will not pursue or support legal action against researchers who:
 - Grant `--allow-read` paths narrowly. Noctegis refuses grants that contain the Noctegis
   home, but a read-only grant still exposes everything under that path to the sandboxed
   agent.
-- Treat the Phase 1 audit log as local metadata, not as tamper-evident evidence; it is
-  not signed, chained, or forwarded off-host yet.
+- Treat the audit log as local, tamper-evident metadata, not as proof against the
+  account that owns the home. Events are HMAC-SHA256 hash-chained with a key derived
+  from `master.key`, and `noctegis audit verify` detects modification without the key,
+  but same-user malware or root can read the key, recompute the chain, truncate the
+  newest tail, or replace the file. Record the printed head hash off-host if you need
+  to detect truncation; rotation and remote sinks are not implemented yet.
 - Pin and review dependencies and build from source (`cargo build --release --locked`).
   Verify the reproducible build check and SBOM artifacts produced by CI.

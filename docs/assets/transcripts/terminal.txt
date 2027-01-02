@@ -1,0 +1,39 @@
+$ export NOCTEGIS_HOME=/tmp/ntg-demo
+$ noctegis init
+Noctegis home: /tmp/ntg-demo
+policy: /tmp/ntg-demo/policy.json (created)
+master key: /tmp/ntg-demo/master.key (created, mode 0600)
+Keep master.key private: it derives every decoy identity on this machine.
+Next: `noctegis doctor`, then `noctegis firewall serve` and `noctegis agent run -- <command>`.
+
+$ noctegis doctor
+Noctegis doctor
+  home: /tmp/ntg-demo
+  home permissions: OK (owner-only home, 0600 key/audit, policy not group/world-writable)
+  policy: OK (proxy listen 127.0.0.1:8787, egress default allow, telemetry block on, DLP on)
+  decoy broker: OK (256-bit master key, rotation every 86400s)
+  sandbox self-test: OK (Landlock filesystem allowlist + user/network namespaces)
+  result: all checks passed
+
+$ noctegis firewall check www.google-analytics.com example.com; echo "exit: $?"
+DENY  www.google-analytics.com (telemetry_block: *.google-analytics.com)
+ALLOW example.com (default_allow)
+exit: 3
+
+$ noctegis decoy get --app firefox --kind mac
+ca:d1:40:2e:f2:8e
+$ noctegis decoy get --app chromium --kind mac
+32:8f:03:18:ed:11
+
+$ noctegis agent run -- /bin/sh -c 'echo hello-from-agent > out.txt && cat out.txt'
+hello-from-agent
+$ noctegis agent run -- /bin/cat /etc/hostname; echo "exit: $?"
+cat: /etc/hostname: Permission denied
+exit: 1
+
+$ noctegis audit verify
+audit verify: OK
+  events: 4 chained, 0 legacy (unchained)
+  sequence: 1..4
+  head: b47c112e4fd9577bc9b3e4a9766b236f95db3f653bbe919b65066b246ea977b6
+  scope: local consistency only; record the head hash externally to detect tail truncation or whole-file replacement

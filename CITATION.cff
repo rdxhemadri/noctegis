@@ -19,6 +19,8 @@ repository-code: "https://github.com/rdxhemadri/noctegis"
 url: "https://github.com/rdxhemadri/noctegis"
 license: Apache-2.0
 license-url: "https://github.com/rdxhemadri/noctegis/blob/main/LICENSE"
+version: "0.1.0-alpha.2"
+date-released: "2027-01-02"
 keywords:
   - security
   - zero-trust

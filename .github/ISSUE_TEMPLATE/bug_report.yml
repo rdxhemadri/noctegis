@@ -46,7 +46,7 @@ body:
     id: version
     attributes:
       label: Noctegis version or commit
-      placeholder: "0.1.0-alpha.1 or git SHA"
+      placeholder: "0.1.0-alpha.2 or git SHA"
     validations:
       required: true
   - type: input

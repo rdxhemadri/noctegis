@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390">
+<defs>
+<linearGradient id="tbg" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#0A111F"/>
+  <stop offset="1" stop-color="#070C16"/>
+</linearGradient>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="389" rx="16" fill="url(#tbg)" stroke="#24344D"/>
+<path d="M16 0.5 H984 A15.5 15.5 0 0 1 999.5 16 V46 H0.5 V16 A15.5 15.5 0 0 1 16 0.5 Z" fill="#0D1526"/>
+<line x1="0.5" y1="46" x2="999.5" y2="46" stroke="#1C2A42"/>
+<circle cx="26" cy="23.5" r="5.5" fill="#FF5F57"/>
+<circle cx="48" cy="23.5" r="5.5" fill="#FEBC2E"/>
+<circle cx="70" cy="23.5" r="5.5" fill="#28C840"/>
+<text x="92" y="28" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13" fill="#93A7C2" font-weight="400" text-anchor="start">noctegis — audit verify + tamper detection</text>
+<text x="976" y="28" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="12.5" fill="#6C819E" font-weight="400" text-anchor="end">same log, one event modified</text>
+<text x="28" y="78.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#5CE1E6" font-weight="700">$</tspan><tspan fill="#D7E2F1" font-weight="400"> </tspan><tspan fill="#F4F8FD" font-weight="400">cp -r /tmp/ntg-demo /tmp/ntg-tamper</tspan></text>
+<text x="28" y="100.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#5CE1E6" font-weight="700">$</tspan><tspan fill="#D7E2F1" font-weight="400"> </tspan><tspan fill="#F4F8FD" font-weight="400">noctegis --home /tmp/ntg-tamper audit verify</tspan></text>
+<text x="28" y="122.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#F4F8FD" font-weight="700">audit verify:</tspan><tspan fill="#5BE49B" font-weight="700"> OK</tspan></text>
+<text x="28" y="144.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#7FA7C9" font-weight="400">  events: </tspan><tspan fill="#D7E2F1" font-weight="400">4 chained, 0 legacy (unchained)</tspan></text>
+<text x="28" y="166.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#7FA7C9" font-weight="400">  sequence: </tspan><tspan fill="#D7E2F1" font-weight="400">1..4</tspan></text>
+<text x="28" y="188.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#7FA7C9" font-weight="400">  head: </tspan><tspan fill="#D7E2F1" font-weight="400">b47c112e4fd9577bc9b3e4a9766b236f95db3f653bbe919b65066b246ea977b6</tspan></text>
+<text x="28" y="210.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#7FA7C9" font-weight="400">  scope: </tspan><tspan fill="#D7E2F1" font-weight="400">local consistency only; record the head hash externally to detect tail truncation or whole-file</tspan></text>
+<text x="28" y="232.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#93A7C2" font-weight="400">replacement</tspan></text>
+<text x="28" y="276.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#5CE1E6" font-weight="700">$</tspan><tspan fill="#D7E2F1" font-weight="400"> </tspan><tspan fill="#F4F8FD" font-weight="400">sed -i &#x27;s/&quot;target&quot;:&quot;chromium&quot;/&quot;target&quot;:&quot;redacted&quot;/&#x27; /tmp/ntg-tamper/audit.jsonl</tspan></text>
+<text x="28" y="298.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#5CE1E6" font-weight="700">$</tspan><tspan fill="#D7E2F1" font-weight="400"> </tspan><tspan fill="#F4F8FD" font-weight="400">noctegis --home /tmp/ntg-tamper audit verify; echo &quot;exit: $?&quot;</tspan></text>
+<text x="28" y="320.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#FF8494" font-weight="400">noctegis: error: audit error: audit verification failed at /tmp/ntg-tamper/audit.jsonl line 2: HMAC</tspan></text>
+<text x="28" y="342.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#FF8494" font-weight="400">mismatch (event modified, or master.key was rotated with `init --force`)</tspan></text>
+<text x="28" y="364.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14.5" xml:space="preserve"><tspan fill="#F6C177" font-weight="600">exit: 1</tspan></text>
+</svg>

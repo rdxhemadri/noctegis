@@ -1,6 +1,6 @@
 # Noctegis threat model
 
-**Version:** 1.0 (Phase 1 alpha, `0.1.0-alpha.1`) · **Date:** 2027-01-01
+**Version:** 1.1 (Phase 1 alpha, `0.1.0-alpha.2`) · **Date:** 2027-01-02
 **Companion documents:** [RFC-0001](rfc/0001-architecture-and-threat-model.md) ·
 [MVP guide](MVP.md) · [Security policy](../SECURITY.md)
 
@@ -242,10 +242,13 @@ architecture plan accounts for them before code is written; see RFC-0001 §6–1
    doesn't ask Noctegis still sees the real machine identifiers.
 5. **The sandbox is a process boundary, not a VM.** Shared kernel, no seccomp, no
    memory limit, no cgroup kill; a detached daemon can outlive the timeout.
-6. **The audit log is not evidence-grade.** It is metadata-only, unsigned, local,
-   unrotated, and readable by same-user processes.
+6. **The audit log is tamper-evident only against parties without the key.** It is
+   metadata-only, HMAC-chained with a key stored on the same host, local, unrotated,
+   and readable by same-user processes. Same-user malware or root can read
+   `master.key`, recompute the chain, truncate the newest tail, or replace the file;
+   there is no external anchor yet.
 7. **Single maintainer, no audit, no signed releases.** The code has tests and CI, but
-   no independent review. Treat `0.1.0-alpha.1` as an early prototype for technical
+   no independent review. Treat `0.1.0-alpha.2` as an early prototype for technical
    users and reviewers.
 8. **Local-user proxy exposure.** The unauthenticated loopback proxy can be used by
    other local users while it runs, and it will connect to resolved private/loopback
@@ -286,3 +289,4 @@ architecture plan accounts for them before code is written; see RFC-0001 §6–1
 | Version | Date | Changes |
 | --- | --- | --- |
 | 1.0 | 2027-01-01 | Initial Phase 1 threat model accompanying `0.1.0-alpha.1`, RFC-0001, and repository hardening |
+| 1.1 | 2027-01-02 | Alpha.2 review: audit hash chain and fail-closed append (T-EG-11), tighter home/key handling, proxy parser/Expect/cap hardening (T-EG-05, T-EG-10), decoy broker concurrency and socket checks (T-DC-06, T-DC-07), 58-entry catalog, doctor mode checks; clarified audit residual risk |
