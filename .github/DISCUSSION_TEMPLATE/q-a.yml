@@ -1,0 +1,51 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a usage or troubleshooting question. Include enough detail that someone
+        can reproduce it without access to your machine. Mark the reply that solved
+        it so the thread helps the next person.
+
+        **Do not paste `master.key`, tokens, or other secrets.** For vulnerabilities,
+        use [SECURITY.md](https://github.com/rdxhemadri/noctegis/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and what is unclear or failing?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / commands
+      description: Exact commands (or minimal synthetic example) and relevant config.
+      render: shell
+  - type: textarea
+    id: output
+    attributes:
+      label: Actual output / error
+      description: Paste sanitized output, including exit codes and `noctegis audit tail --limit 10` if relevant.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `noctegis --version`, `rustc --version`, and `uname -r`.
+      placeholder: "noctegis 0.1.0-alpha.2, rustc 1.85.0, Linux 6.12"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing Discussions, issues, and docs/MVP.md.
+          required: true
+        - label: I removed secrets, tokens, personal data, and `master.key` contents.
+          required: true
