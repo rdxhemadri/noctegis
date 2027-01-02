@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use clap::{Parser, Subcommand};
-use noctegis_core::audit::{AuditEvent, append_event, now_unix_secs, read_tail};
+use noctegis_core::audit::{AuditEvent, append_event, now_unix_secs, read_tail, verify_audit};
 use noctegis_core::decoy::{DecoyBroker, DecoyKind, serve_decoy_broker};
 use noctegis_core::egress::EgressEngine;
 use noctegis_core::error::{Error, Result};
@@ -36,7 +36,7 @@ struct Cli {
 enum CliCommand {
     /// Initialize policy.json and master.key in the Noctegis home
     Init {
-        /// Overwrite existing policy and rotate the master key (invalidates existing decoys)
+        /// Overwrite existing policy and rotate the master key (invalidates existing decoys and the existing audit hash chain)
         #[arg(long)]
         force: bool,
     },
@@ -145,6 +145,14 @@ enum AuditCommand {
         #[arg(long, default_value_t = 20, value_name = "N")]
         limit: usize,
     },
+
+    /// Verify the audit hash chain and HMACs (exits non-zero on failure)
+    Verify {
+        /// First chain sequence number expected (1 for a full log; use the first
+        /// sequence of a later segment when verifying a rotated/archived file)
+        #[arg(long, default_value_t = 1, value_name = "N")]
+        from: u64,
+    },
 }
 
 fn main() -> ExitCode {
@@ -172,7 +180,17 @@ fn run() -> Result<u8> {
 }
 
 fn cmd_init(home: &NoctegisHome, force: bool) -> Result<u8> {
+    let had_audit_events = force
+        && fs::metadata(home.audit_path())
+            .map(|meta| meta.len() > 0)
+            .unwrap_or(false);
     let report = home.initialize(force)?;
+    if report.key_created && had_audit_events {
+        eprintln!(
+            "warning: existing audit.jsonl events were signed with the previous master.key; \
+             run `noctegis audit verify` or archive audit.jsonl before appending new events"
+        );
+    }
     println!("Noctegis home: {}", home.root().display());
     println!(
         "policy: {} ({})",
@@ -358,11 +376,46 @@ fn program_label(command: &str) -> String {
 }
 
 fn cmd_audit(home: &NoctegisHome, command: AuditCommand) -> Result<u8> {
-    let AuditCommand::Tail { limit } = command;
-    for event in read_tail(home, limit)? {
-        println!("{}", serde_json::to_string(&event)?);
+    match command {
+        AuditCommand::Tail { limit } => {
+            for event in read_tail(home, limit)? {
+                println!("{}", serde_json::to_string(&event)?);
+            }
+            Ok(0)
+        }
+        AuditCommand::Verify { from } => {
+            let report = verify_audit(home, from)?;
+            if report.legacy_events == 0 && report.chained_events == 0 {
+                println!("audit verify: OK (no audit events)");
+                return Ok(0);
+            }
+            println!("audit verify: OK");
+            println!(
+                "  events: {} chained, {} legacy (unchained)",
+                report.chained_events, report.legacy_events
+            );
+            if let (Some(first), Some(last)) = (report.first_seq, report.last_seq) {
+                println!("  sequence: {first}..{last}");
+            }
+            if let Some(head) = &report.head_hash {
+                println!("  head: {head}");
+            }
+            if report.partial_prefix {
+                println!(
+                    "  note: started at sequence {from}; the link to preceding events was not checked"
+                );
+            }
+            if report.legacy_events > 0 {
+                println!(
+                    "  note: legacy events before the chain are readable but not HMAC-protected"
+                );
+            }
+            println!(
+                "  scope: local consistency only; record the head hash externally to detect tail truncation or whole-file replacement"
+            );
+            Ok(0)
+        }
     }
-    Ok(0)
 }
 
 fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
@@ -375,7 +428,9 @@ fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
 
     let permission_issues = home.permission_issues();
     if permission_issues.is_empty() {
-        println!("  home permissions: OK (owner-only home, 0600 key/audit)");
+        println!(
+            "  home permissions: OK (owner-only home, 0600 key/audit, policy not group/world-writable)"
+        );
     } else {
         for issue in &permission_issues {
             println!("  home permissions: FAILED — {issue}");
@@ -400,6 +455,15 @@ fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
                     "off"
                 }
             );
+            if let Ok(addr) = policy.proxy.listen.parse::<SocketAddr>() {
+                if !addr.ip().is_loopback() {
+                    println!(
+                        "  warning: proxy.listen {addr} is not a loopback address; `firewall serve` \
+                         requires --allow-non-loopback and the Phase 1 proxy has no authentication, \
+                         so do not expose it beyond this host"
+                    );
+                }
+            }
             policy
         }
         Err(error) => {
