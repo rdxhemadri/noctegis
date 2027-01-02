@@ -144,6 +144,11 @@ than spawning more threads.
   bodies larger than `dlp.max_inspect_body_bytes` are rejected (`413`), headers over
   64 KiB or more than 128 headers are rejected (`431`/`400`), and unexpected bytes
   without a `Content-Length` are rejected.
+- `Expect: 100-continue` is answered with `HTTP/1.1 100 Continue` after policy,
+  framing, and body-size checks pass, then the body is read and inspected as usual
+  (HTTP/1.0 clients get no interim response). The `Expect` header is never forwarded
+  upstream. Any other `Expect` value is rejected with `417 Expectation Failed` and
+  audited as `unsupported_expectation`; `Expect` on `CONNECT` is rejected the same way.
 - **Outbound secret DLP** is applied to the request line, headers (excluding
   `Proxy-Authorization` and `Proxy-Connection`), and body when `dlp.block_secrets` is
   `true`. Matches get `403 Forbidden`; the rule name is audited, the secret itself is

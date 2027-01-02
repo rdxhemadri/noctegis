@@ -19,6 +19,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 ### Fixed
 
 - Decoy broker handles each client on its own thread (capped at 32 concurrent clients; excess clients receive a `busy` error) so one idle or slow client can no longer block decoy requests from other apps (T-DC-07).
+- Proxy answers `Expect: 100-continue` with an interim `100 Continue` after policy and framing checks, then reads and inspects the body; `Expect` is stripped before forwarding, unsupported expectations get `417 Expectation Failed`, and `Expect` on `CONNECT` is rejected.
 - `audit tail` now scans `audit.jsonl` backwards in bounded chunks (max 16 MiB scanned, 64 KiB max line) instead of loading the whole file into memory, and refuses a symlinked audit file.
 
 ### Added
