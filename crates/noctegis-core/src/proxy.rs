@@ -206,8 +206,10 @@ impl RequestHead {
         let text = std::str::from_utf8(raw).map_err(|_| "request headers are not valid UTF-8")?;
         let mut lines = text.split("\r\n");
         let first = lines.next().ok_or("missing request line")?;
-        let parts: Vec<&str> = first.split_whitespace().collect();
-        if parts.len() != 3 {
+        // Request-line = method SP request-target SP HTTP-version. Be strict
+        // about single-space separators so ambiguous targets are not accepted.
+        let parts: Vec<&str> = first.split(' ').collect();
+        if parts.len() != 3 || parts.iter().any(|part| part.is_empty()) {
             return Err("malformed request line");
         }
 
@@ -255,6 +257,10 @@ impl RequestHead {
             }
         }
 
+        if headers.iter().filter(|(name, _)| name == "host").count() > 1 {
+            return Err("multiple Host headers");
+        }
+
         Ok(Self {
             method: method.to_string(),
             target: target.to_string(),
@@ -272,8 +278,28 @@ impl RequestHead {
     }
 }
 
+/// RFC 9110 §5.6.2 `tchar`: the complete set of characters allowed in an HTTP
+/// field name. Anything else (including whitespace, separators, controls, and
+/// non-ASCII bytes) is rejected by the parser.
 fn is_header_name_char(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'!')
+    b.is_ascii_alphanumeric()
+        || matches!(
+            b,
+            b'!' | b'#'
+                | b'$'
+                | b'%'
+                | b'&'
+                | b'\''
+                | b'*'
+                | b'+'
+                | b'-'
+                | b'.'
+                | b'^'
+                | b'_'
+                | b'`'
+                | b'|'
+                | b'~'
+        )
 }
 
 /// Parse a `Content-Length` value strictly as ASCII decimal digits.
@@ -472,6 +498,18 @@ fn handle_http(
     block_secrets: bool,
     max_body_bytes: usize,
 ) -> io::Result<()> {
+    // "//host/path" is ambiguous: some stacks treat it as an authority even in
+    // origin-form. Refuse it outright instead of forwarding it (T-EG-05).
+    if request.target.starts_with("//") {
+        let _ = respond(
+            &mut stream,
+            "400 Bad Request",
+            "Origin-form request targets must not start with \"//\".\n",
+            &[],
+        );
+        return Ok(());
+    }
+
     let lower_target = request.target.to_ascii_lowercase();
     let (host, port, origin_path) = if lower_target.starts_with("http://") {
         match parse_absolute_http(&request.target) {
@@ -526,6 +564,18 @@ fn handle_http(
         );
         return Ok(());
     };
+
+    // An absolute-form path that begins with "//" would be forwarded upstream
+    // and could be re-interpreted as an authority there. Reject it too.
+    if origin_path.starts_with("//") {
+        let _ = respond(
+            &mut stream,
+            "400 Bad Request",
+            "Request path must not start with \"//\".\n",
+            &[],
+        );
+        return Ok(());
+    }
 
     let decision = engine.evaluate(&host);
     let target = format_host_port(&decision.host, port);
@@ -648,11 +698,13 @@ fn handle_http(
         }
     }
 
-    if content_length.is_none() && !extra.is_empty() {
+    // Bytes beyond the declared body are ambiguous framing (and could be a
+    // smuggling attempt); reject them rather than silently discarding them.
+    if extra.len() > content_length.unwrap_or(0) {
         let _ = respond(
             &mut stream,
             "400 Bad Request",
-            "Unexpected bytes after request headers without Content-Length.\n",
+            "Unexpected bytes after the request body.\n",
             &[],
         );
         return Ok(());
@@ -903,4 +955,42 @@ fn connect_host(host: &str, port: u16, timeout: Duration) -> io::Result<TcpStrea
         }
     }
     Err(last_error)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn header_name_validation_accepts_exactly_rfc9110_tchar() {
+        for &b in b"aZ0!#$%&'*+-.^_`|~0123456789" {
+            assert!(is_header_name_char(b), "tchar {:?} rejected", b as char);
+        }
+        for b in [
+            b':', b'/', b' ', b'\t', b'@', b'(', b')', b'[', b']', b'?', b'=', b'{', b'}', b'"',
+            b'\\', b',', b';', b'<', b'>', b'\r', b'\n', 0x00, 0x7f, 0x80, 0xc3,
+        ] {
+            assert!(!is_header_name_char(b), "non-tchar {b:#04x} accepted");
+        }
+    }
+
+    #[test]
+    fn content_length_requires_canonical_digits() {
+        assert_eq!(parse_content_length("0"), Some(0));
+        assert_eq!(parse_content_length("5"), Some(5));
+        assert_eq!(parse_content_length("0005"), Some(5));
+        for bad in [
+            "",
+            "+5",
+            "-1",
+            "0x5",
+            "5 ",
+            " 5",
+            "5,5",
+            "5 5",
+            "18446744073709551616",
+        ] {
+            assert_eq!(parse_content_length(bad), None, "{bad:?}");
+        }
+    }
 }

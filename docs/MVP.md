@@ -139,11 +139,15 @@ than spawning more threads.
   authority, hop-by-hop headers (`Connection`, `Proxy-Connection`, `Proxy-Authorization`,
   `Keep-Alive`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) are stripped, and
   `Connection: close` is forced upstream. Responses are relayed until EOF.
-- Requests are fail-closed on ambiguous framing: `Transfer-Encoding` is rejected
-  (`501`), multiple `Content-Length` headers and invalid lengths are rejected (`400`),
-  bodies larger than `dlp.max_inspect_body_bytes` are rejected (`413`), headers over
-  64 KiB or more than 128 headers are rejected (`431`/`400`), and unexpected bytes
-  without a `Content-Length` are rejected.
+- Requests are fail-closed on ambiguous parsing and framing: the request line requires
+  single-space separators, methods are uppercase tokens, header names must be RFC 9110
+  tokens (`tchar`), obsolete line folding and duplicate `Host` headers are rejected,
+  origin-form targets and absolute-form paths beginning with `//` are rejected, and
+  bytes beyond the declared `Content-Length` are rejected (`400`). `Transfer-Encoding`
+  is rejected (`501`), multiple `Content-Length` headers and invalid lengths are
+  rejected (`400`), bodies larger than `dlp.max_inspect_body_bytes` are rejected
+  (`413`), and headers over 64 KiB or more than 128 headers are rejected
+  (`431`/`400`). The regression corpus lives in `crates/noctegis-core/tests/proxy.rs`.
 - **Outbound secret DLP** is applied to the request line, headers (excluding
   `Proxy-Authorization` and `Proxy-Connection`), and body when `dlp.block_secrets` is
   `true`. Matches get `403 Forbidden`; the rule name is audited, the secret itself is

@@ -17,6 +17,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Fixed
 
+- Proxy request parsing is stricter (T-EG-05): request line requires single-space separators, header names must be RFC 9110 `tchar` tokens, duplicate `Host` headers are rejected on every request form, origin-form targets and absolute-form paths starting with `//` are rejected, and bytes beyond the declared `Content-Length` are rejected instead of silently dropped. A table-driven regression corpus covers the malformed/ambiguous cases.
 - `audit tail` now scans `audit.jsonl` backwards in bounded chunks (max 16 MiB scanned, 64 KiB max line) instead of loading the whole file into memory, and refuses a symlinked audit file.
 
 ### Added
