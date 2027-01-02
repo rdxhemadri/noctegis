@@ -20,7 +20,7 @@ is volunteer-maintained, and dates would be guesses.
 
 Shipped and tested on one Linux machine; **not externally audited**.
 
-- [x] Policy engine with strict parsing, deterministic precedence, curated 28-entry
+- [x] Policy engine with strict parsing, deterministic precedence, curated 58-entry
       telemetry catalog, wildcard hostname rules.
 - [x] Local HTTP/CONNECT egress proxy on loopback with metadata-only audit, fail-closed
       DLP and body limits for plain HTTP.

@@ -27,6 +27,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 ### Added
 
 - `noctegis doctor` now warns when `proxy.listen` is a non-loopback address (which would require `--allow-non-loopback` on an unauthenticated proxy) and fails when `policy.json` is group- or world-writable.
+- Built-in telemetry catalog expanded from 28 to 58 high-confidence entries: analytics (PostHog, Plausible, Matomo Cloud, Heap, Flurry, TikTok Pixel, Bing UET, Firebase Analytics), session replay (LogRocket, Smartlook, Mouseflow, Quantum Metric), crash/error reporting (Rollbar, Raygun, Airbrake, Honeybadger, Instabug, New Relic Browser), ad tech (Adobe Analytics/Audience Manager, Amazon Ads, Oracle Moat, HubSpot analytics), and mobile/market analytics (OneSignal, Braze, StatCounter, Umeng, CNZZ, Baidu Tongji). Explicit `allow`/`deny` rules still take precedence.
 - `noctegis audit verify [--from N]` streams the audit log with bounded memory and detects modified, reordered, or missing events, sequence gaps, unknown or partial chain fields, and legacy lines after the chain; `--from N` verifies a rotated/archived segment starting at sequence N.
 - Proxy: `proxy.max_connections` policy field (default `256`, range 1–4096) caps concurrent client connections; excess connections receive `503 Service Unavailable` with `Retry-After: 1` (T-EG-10).
 - Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
