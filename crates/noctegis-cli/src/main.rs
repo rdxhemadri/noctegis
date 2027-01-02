@@ -428,7 +428,9 @@ fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
 
     let permission_issues = home.permission_issues();
     if permission_issues.is_empty() {
-        println!("  home permissions: OK (owner-only home, 0600 key/audit)");
+        println!(
+            "  home permissions: OK (owner-only home, 0600 key/audit, policy not group/world-writable)"
+        );
     } else {
         for issue in &permission_issues {
             println!("  home permissions: FAILED — {issue}");
@@ -453,6 +455,15 @@ fn cmd_doctor(home: &NoctegisHome) -> Result<u8> {
                     "off"
                 }
             );
+            if let Ok(addr) = policy.proxy.listen.parse::<SocketAddr>() {
+                if !addr.ip().is_loopback() {
+                    println!(
+                        "  warning: proxy.listen {addr} is not a loopback address; `firewall serve` \
+                         requires --allow-non-loopback and the Phase 1 proxy has no authentication, \
+                         so do not expose it beyond this host"
+                    );
+                }
+            }
             policy
         }
         Err(error) => {

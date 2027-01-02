@@ -61,8 +61,11 @@ directory is tightened to `0700`. Symlinks at `policy.json`, `master.key` or
 audit hash chain from verifying or accepting new events (archive `audit.jsonl` before
 rotating). `noctegis doctor`
 verifies the home permissions (home `0700`, `master.key` and `audit.jsonl` `0600`,
-owned by the current user), policy, key, decoy derivation, and runs a `/bin/true`
-sandbox self-test; it exits non-zero with a `chmod` hint when modes are too loose.
+owned by the current user, and `policy.json` not group/world-writable), policy, key,
+decoy derivation, and runs a `/bin/true` sandbox self-test; it exits non-zero with a
+`chmod` hint when modes are too loose. When `proxy.listen` is not a loopback address,
+`doctor` prints a warning that `firewall serve` requires `--allow-non-loopback` and
+that the Phase 1 proxy has no authentication.
 
 ```bash
 noctegis --home ~/.config/noctegis init
