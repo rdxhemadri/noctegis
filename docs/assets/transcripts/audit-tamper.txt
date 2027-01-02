@@ -1,0 +1,12 @@
+$ cp -r /tmp/ntg-demo /tmp/ntg-tamper
+$ noctegis --home /tmp/ntg-tamper audit verify
+audit verify: OK
+  events: 4 chained, 0 legacy (unchained)
+  sequence: 1..4
+  head: b47c112e4fd9577bc9b3e4a9766b236f95db3f653bbe919b65066b246ea977b6
+  scope: local consistency only; record the head hash externally to detect tail truncation or whole-file replacement
+
+$ sed -i 's/"target":"chromium"/"target":"redacted"/' /tmp/ntg-tamper/audit.jsonl
+$ noctegis --home /tmp/ntg-tamper audit verify; echo "exit: $?"
+noctegis: error: audit error: audit verification failed at /tmp/ntg-tamper/audit.jsonl line 2: HMAC mismatch (event modified, or master.key was rotated with `init --force`)
+exit: 1

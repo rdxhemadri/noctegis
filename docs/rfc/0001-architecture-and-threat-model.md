@@ -23,12 +23,12 @@ layers, the phases in which it can be built credibly, and what is explicitly **n
 claimed. It is deliberately written after a narrow Phase 1 MVP so that the design
 stays grounded in code that exists, tests that run, and limitations that are stated.
 
-**Phase 1 status (2027-01-01):** Linux-only alpha `0.1.0-alpha.1` implements a
+**Phase 1 status (2027-01-02):** Linux-only alpha `0.1.0-alpha.2` implements a
 cooperative HTTP/CONNECT egress proxy, per-app rotating decoy identity *issuance*, a
-rootless process sandbox for local agents, metadata-only audit logging, reproducible
-build verification, and a CycloneDX SBOM. Everything in Layers 3–5 beyond that narrow
-scope is design-stage. See [docs/threat-model.md](../threat-model.md) for the
-authoritative list of current gaps.
+rootless process sandbox for local agents, metadata-only HMAC hash-chained audit
+logging with `audit verify`, reproducible build verification, and a CycloneDX SBOM.
+Everything in Layers 3–5 beyond that narrow scope is design-stage. See
+[docs/threat-model.md](../threat-model.md) for the authoritative list of current gaps.
 
 ## 1. Motivation
 
@@ -547,7 +547,7 @@ independent reproducibility verification, or action SHA pinning.
 | Phase | Theme | Core deliverables | Status |
 | --- | --- | --- | --- |
 | **0** | Foundation | Naming/rename, license, repository hygiene | Done |
-| **1** | Linux endpoint MVP | Egress proxy/DLP, decoy broker/CLI, rootless agent sandbox, audit, CLI, tests, CI/SBOM/reproducibility, docs, community files | **Shipped as `0.1.0-alpha.1`** (alpha, unaudited) |
+| **1** | Linux endpoint MVP | Egress proxy/DLP, decoy broker/CLI, rootless agent sandbox, hash-chained audit + verify, CLI, tests, CI/SBOM/reproducibility, docs, community files | **Shipped as `0.1.0-alpha.2`** (alpha, unaudited) |
 | **2** | Endpoint hardening | Kernel-wide egress, decoy delivery, key isolation (TPM sealing/peer-credential broker), audit hash chain, seccomp/cgroup v2, TLS policy RFC, sensor/media research prototype, signed releases | Planned — needs contributors, testers, security review |
 | **3** | Agent containment & attestation | MicroVM/Wasm backends, mediated tool/MCP capability broker, TPM 2.0 + remote attestation (SEV-SNP/TDX/CCA), hybrid PQC, signed provenance | Planned — needs hardware testers and cryptographic review |
 | **4** | Critical-infrastructure shields | Banking/finance integrity pack; passive-first OT/SCADA guardrails with formal specs and testbeds | Planned — needs domain co-maintainers, testbed partners |
@@ -632,3 +632,4 @@ test plans.
 | Version | Date | Changes |
 | --- | --- | --- |
 | 0001-draft-1 | 2027-01-01 | Initial RFC accompanying Phase 1 alpha; defines five layers, trust model summary, phased exit criteria, and non-claims |
+| 0001-draft-2 | 2027-01-02 | Alpha.2 status update: audit hash chain and `audit verify`, proxy/parser hardening, decoy broker concurrency, 58-entry catalog |

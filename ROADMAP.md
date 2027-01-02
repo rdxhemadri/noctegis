@@ -14,23 +14,30 @@ is volunteer-maintained, and dates would be guesses.
       `rdxhemadri/noctegis`; conflicts recorded in [docs/NAMING.md](docs/NAMING.md).
 - [x] Apache-2.0 license, README, community files, issue/PR templates, Dependabot,
       CODEOWNERS.
-- [x] Rust workspace with `noctegis-core` and `noctegis-cli` (`0.1.0-alpha.1`).
+- [x] Rust workspace with `noctegis-core` and `noctegis-cli` (initial `0.1.0-alpha.1`).
 
-## Phase 1 — Linux endpoint MVP (Done, alpha `0.1.0-alpha.1`)
+## Phase 1 — Linux endpoint MVP (Shipped, alpha `0.1.0-alpha.2`)
 
 Shipped and tested on one Linux machine; **not externally audited**.
 
 - [x] Policy engine with strict parsing, deterministic precedence, curated 58-entry
       telemetry catalog, wildcard hostname rules.
-- [x] Local HTTP/CONNECT egress proxy on loopback with metadata-only audit, fail-closed
-      DLP and body limits for plain HTTP.
+- [x] Local HTTP/CONNECT egress proxy on loopback with fail-closed DLP and body limits
+      for plain HTTP; `Expect: 100-continue`, strict RFC 9110 request/header parsing,
+      canonical `Content-Length` enforcement, and a `proxy.max_connections` cap
+      (`503` with `Retry-After`).
 - [x] Per-app rotating decoys (MAC, SMBIOS UUID, disk serial, GPU serial, canvas seed)
-      via HMAC-SHA256, `0600` Unix-socket broker, CLI, no values in audit.
+      via HMAC-SHA256, `0600` Unix-socket broker (per-client workers, max 32), CLI, no
+      values in audit.
 - [x] Rootless agent sandbox: user + network namespaces, Landlock allowlist, cleared
       environment, rlimits, timeout + process-group kill, protected-home checks,
       fail-closed prerequisites.
-- [x] `noctegis init`, `doctor`, `firewall`, `decoy`, `agent`, `audit` commands.
-- [x] 42 unit/integration tests, clippy `-D warnings`, rustfmt, MSRV 1.85 check.
+- [x] Metadata-only audit trail: exclusive `flock` + single-write JSONL appends,
+      HMAC-SHA256 hash chain, fail-closed tail verification, bounded `audit tail`, and
+      `audit verify [--from N]`.
+- [x] `noctegis init`, `doctor` (including home/key mode checks and non-loopback
+      warning), `firewall`, `decoy`, `agent`, `audit` commands.
+- [x] 72 unit/integration tests, clippy `-D warnings`, rustfmt, MSRV 1.85 check.
 - [x] CI workflow: fmt, clippy, tests (stable + MSRV), `cargo audit`, CycloneDX SBOM,
       two-build reproducibility check.
 - [x] Hardening docs: [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md),
@@ -45,7 +52,8 @@ drive Phase 2 most:
 - The proxy is cooperative; apps can bypass it.
 - HTTPS/CONNECT is host-level only; no TLS inspection, DNS, or QUIC coverage.
 - Decoys are issued, not injected into apps or the kernel.
-- Same-user processes can read `master.key`, edit policy, and alter the audit log.
+- Same-user processes can read `master.key`, edit policy, and recompute or truncate the
+  hash-chained audit log (there is no external head anchor yet).
 - Sandbox lacks seccomp, memory limits, PID namespace, and cgroup kill for detached
   children.
 - No signed releases or third-party reproducibility verification.
@@ -76,8 +84,8 @@ profiles, and protect the Noctegis home from same-user apps.
 - [ ] DNS policy and QUIC/HTTP3 handling; decide on DoH detection.
 - [ ] Separate RFC for TLS inspection vs CONNECT allowlist-first approach; no MITM CA
       by default.
-- [ ] Proxy hardening: global connection cap/rate limit, fuzzing of HTTP parser,
-      upstream framing differential tests.
+- [ ] Proxy hardening: fuzzing of the HTTP parser, upstream framing differential tests
+      (global connection cap shipped in `0.1.0-alpha.2`).
 
 ### 2.3 Decoy delivery
 
@@ -230,7 +238,8 @@ researchers, threat-intel and red-team practitioners, privacy lawyers.
       funded security audit once resources allow.
 - [ ] Publish a monthly-or-so development update in GitHub Discussions and keep the
       changelog current.
-- [ ] Add reproducible-build verification instructions for downstream packagers.
+- [x] Add reproducible-build verification instructions for downstream packagers
+      ([docs/REPRODUCIBLE_BUILDS.md](docs/REPRODUCIBLE_BUILDS.md)).
 - [ ] Expand testing: fuzzing (proxy, policy, broker), Miri/loom where relevant,
       static analysis, and real-desktop integration tests.
 

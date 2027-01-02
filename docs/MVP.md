@@ -1,6 +1,6 @@
 # Phase 1 MVP guide
 
-This guide describes exactly what the Phase 1 alpha (`noctegis` `0.1.0-alpha.1`) does,
+This guide describes exactly what the Phase 1 alpha (`noctegis` `0.1.0-alpha.2`) does,
 how to use it, and where its limits are. Read [docs/threat-model.md](threat-model.md)
 first if you are evaluating it for a real threat model. For the full architecture see
 [RFC-0001](rfc/0001-architecture-and-threat-model.md).
@@ -537,7 +537,7 @@ Example allowlist-only profile:
 ```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked          # 42 tests at 0.1.0-alpha.1
+cargo test --workspace --locked          # 72 tests at 0.1.0-alpha.2
 python3 scripts/generate-sbom.py --output dist/noctegis.cdx.json
 ./scripts/verify-reproducible-build.sh
 ./scripts/demo.sh

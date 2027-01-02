@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1020" viewBox="0 0 1640 1020">
+<defs>
+<linearGradient id="shieldFill" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#122A44"/>
+  <stop offset="1" stop-color="#08121F"/>
+</linearGradient>
+<linearGradient id="shieldStroke" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#5CE1E6"/>
+  <stop offset="1" stop-color="#A5A0FF"/>
+</linearGradient>
+<linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#081120"/>
+  <stop offset="0.55" stop-color="#060C17"/>
+  <stop offset="1" stop-color="#0A0F1E"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#5CE1E6" stop-opacity="0.16"/>
+  <stop offset="1" stop-color="#5CE1E6" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="textGrad" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/>
+  <stop offset="1" stop-color="#C6E8FF"/>
+</linearGradient>
+<linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#5CE1E6"/>
+  <stop offset="1" stop-color="#A5A0FF"/>
+</linearGradient>
+
+<marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M0 1 L9 5 L0 9 Z" fill="#5CE1E6"/>
+</marker>
+<marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+  <path d="M0 1 L9 5 L0 9 Z" fill="#5BE49B"/>
+</marker>
+<marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+  <path d="M0 1 L9 5 L0 9 Z" fill="#3E5A7A"/>
+</marker>
+</defs>
+<rect width="1640" height="1020" rx="24" fill="#060B14"/>
+<rect x="1" y="1" width="1638" height="1018" rx="23" fill="none" stroke="#22314A"/>
+<g opacity="0.35"><line x1="40" y1="500" x2="120" y2="740" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1500" y1="120" x2="90" y2="120" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1500" y1="120" x2="1600" y2="420" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1600" y1="420" x2="1560" y2="720" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1560" y1="720" x2="120" y2="740" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="820" y1="40" x2="1500" y2="120" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="820" y1="40" x2="90" y2="120" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="260" y1="60" x2="90" y2="120" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="40" y1="500" x2="90" y2="120" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<circle cx="40" cy="500" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="120" cy="740" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="1560" cy="720" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<circle cx="1600" cy="420" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="1500" cy="120" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="90" cy="120" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<circle cx="820" cy="40" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="260" cy="60" r="2.3" fill="#A5A0FF" opacity="0.55"/></g>
+<text x="56" y="64" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="34" fill="#F2F7FF" font-weight="800" text-anchor="start">Noctegis architecture &amp; honest status</text>
+<text x="56" y="96" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="16.5" fill="#93A7C2" font-weight="400" text-anchor="start">Phase 1 alpha is a narrow, unprivileged Linux endpoint. Items below the divider are design-stage, not shipped code.</text>
+<circle cx="1096" cy="54" r="5.5" fill="#5BE49B"/>
+<text x="1110" y="59" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#D7E2F1" font-weight="400" text-anchor="start">Implemented, tested</text>
+<circle cx="1296" cy="54" r="5.5" fill="#F6C177"/>
+<text x="1310" y="59" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#D7E2F1" font-weight="400" text-anchor="start">Partial / next</text>
+<circle cx="1456" cy="54" r="5.5" fill="#6F86A6"/>
+<text x="1470" y="59" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#D7E2F1" font-weight="400" text-anchor="start">Planned / research</text>
+<rect x="56" y="130" width="1060" height="588" rx="20" fill="#08101D" stroke="#2A3D5C" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="82" y="164" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13.5" fill="#7FA7C9" font-weight="400" text-anchor="start" letter-spacing="1.2">YOUR LINUX MACHINE · UNPRIVILEGED USER</text>
+<rect x="82" y="200" width="212" height="232" rx="14" fill="#0D1A2A" stroke="#2A3B56"/>
+<text x="102" y="236" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="19" fill="#F2F7FF" font-weight="700" text-anchor="start">Apps &amp; tools</text>
+<circle cx="106" cy="266" r="2.5" fill="#5CE1E6"/>
+<text x="118" y="271" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#D7E2F1" font-weight="400" text-anchor="start">browsers</text>
+<circle cx="106" cy="292" r="2.5" fill="#5CE1E6"/>
+<text x="118" y="297" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#D7E2F1" font-weight="400" text-anchor="start">CLI tools</text>
+<circle cx="106" cy="318" r="2.5" fill="#5CE1E6"/>
+<text x="118" y="323" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#D7E2F1" font-weight="400" text-anchor="start">local AI agents</text>
+<text x="102" y="356" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13" fill="#F6C177" font-weight="700" text-anchor="start">Phase 1: opt-in</text>
+<text x="102" y="380" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13" fill="#93A7C2" font-weight="400" text-anchor="start">HTTP(S)_PROXY only</text>
+<text x="102" y="404" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13" fill="#6C819E" font-weight="400" text-anchor="start">apps can bypass it</text>
+<line x1="294" y1="300" x2="348" y2="300" stroke="#5CE1E6" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+<rect x="360" y="194" width="392" height="244" rx="14" fill="#0D1A2A" stroke="#2A3B56"/>
+<rect x="360" y="210" width="4" height="212" rx="2" fill="#5BE49B"/>
+<rect x="378" y="208" width="165.2" height="23.0" rx="5" fill="#0A2016" stroke="#1E5138"/><text x="389" y="221.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#5BE49B" font-weight="700" text-anchor="start" letter-spacing="0.4">PHASE 1 · IMPLEMENTED</text>
+<text x="378" y="256" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="19" fill="#F2F7FF" font-weight="700" text-anchor="start">Egress firewall proxy</text>
+<line x1="378" y1="268" x2="734" y2="268" stroke="#1E2D45" stroke-width="1"/>
+<text x="378" y="290" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">HTTP/CONNECT proxy · 127.0.0.1:8787</text>
+<text x="378" y="314.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">58-entry telemetry catalog, allow/deny</text>
+<text x="378" y="339.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">outbound secret DLP (plain HTTP)</text>
+<text x="378" y="363.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">max 256 connections · fail-closed audit</text>
+<text x="378" y="388.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">loopback-only unless explicitly allowed</text>
+<text x="378" y="412.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#F6C177" font-weight="400" text-anchor="start">not kernel-wide · HTTPS host-level only</text>
+<rect x="1200" y="194" width="384" height="244" rx="14" fill="#0D1A2A" stroke="#2A3B56"/>
+<rect x="1200" y="210" width="4" height="212" rx="2" fill="#F6C177"/>
+<rect x="1218" y="208" width="165.2" height="23.0" rx="5" fill="#1B1408" stroke="#5C4620"/><text x="1229" y="221.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#F6C177" font-weight="700" text-anchor="start" letter-spacing="0.4">PARTIAL · COOPERATIVE</text>
+<text x="1218" y="256" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="19" fill="#F2F7FF" font-weight="700" text-anchor="start">Network destinations</text>
+<line x1="1218" y1="268" x2="1566" y2="268" stroke="#1E2D45" stroke-width="1"/>
+<text x="1218" y="290" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">allowed hosts: forwarded per policy</text>
+<text x="1218" y="314.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">catalog match: 403 X-Noctegis-Decision</text>
+<text x="1218" y="339.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#D7E2F1" font-weight="400" text-anchor="start">HTTPS CONNECT: host-level only, no MITM</text>
+<text x="1218" y="363.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#F6C177" font-weight="400" text-anchor="start">loopback/private/metadata: design #87</text>
+<text x="1218" y="388.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#6C819E" font-weight="400" text-anchor="start">DNS / QUIC policy: not yet</text>
+<text x="1218" y="412.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="14" fill="#F6C177" font-weight="400" text-anchor="start">unauthenticated loopback proxy</text>
+<line x1="758" y1="292" x2="1194" y2="292" stroke="#5BE49B" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrowGreen)"/>
+<text x="974" y="278" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13" fill="#5BE49B" font-weight="400" text-anchor="middle">allowed requests only</text>
+<text x="974" y="324" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13" fill="#FF8494" font-weight="400" text-anchor="middle">telemetry → DENY at the proxy</text>
+<rect x="82" y="452" width="300" height="202" rx="14" fill="#0D1A2A" stroke="#2A3B56"/>
+<rect x="82" y="468" width="4" height="170" rx="2" fill="#5BE49B"/>
+<rect x="100" y="466" width="165.2" height="23.0" rx="5" fill="#0A2016" stroke="#1E5138"/><text x="111" y="479.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#5BE49B" font-weight="700" text-anchor="start" letter-spacing="0.4">PHASE 1 · IMPLEMENTED</text>
+<text x="100" y="514" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18.5" fill="#F2F7FF" font-weight="700" text-anchor="start">Decoy identity broker</text>
+<line x1="100" y1="526" x2="364" y2="526" stroke="#1E2D45" stroke-width="1"/>
+<text x="100" y="548" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">HMAC-SHA256 · per app + kind</text>
+<text x="100" y="569.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">MAC · UUID · disk · GPU · canvas</text>
+<text x="100" y="591.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">24h epoch rotation · 0600 socket</text>
+<text x="100" y="612.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">issuance audited without values</text>
+<text x="100" y="634.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#F6C177" font-weight="400" text-anchor="start">app/kernel injection → Phase 2</text>
+<rect x="408" y="452" width="310" height="202" rx="14" fill="#0D1A2A" stroke="#2A3B56"/>
+<rect x="408" y="468" width="4" height="170" rx="2" fill="#5BE49B"/>
+<rect x="426" y="466" width="165.2" height="23.0" rx="5" fill="#0A2016" stroke="#1E5138"/><text x="437" y="479.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#5BE49B" font-weight="700" text-anchor="start" letter-spacing="0.4">PHASE 1 · IMPLEMENTED</text>
+<text x="426" y="514" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18.5" fill="#F2F7FF" font-weight="700" text-anchor="start">Agent sandbox runner</text>
+<line x1="426" y1="526" x2="700" y2="526" stroke="#1E2D45" stroke-width="1"/>
+<text x="426" y="548" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">user + network namespaces</text>
+<text x="426" y="569.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">Landlock filesystem allowlist</text>
+<text x="426" y="591.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">cleared env · rlimits · timeout</text>
+<text x="426" y="612.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">fails closed without Landlock</text>
+<text x="426" y="634.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#F6C177" font-weight="400" text-anchor="start">VM · seccomp · mem cap → Phase 3</text>
+<rect x="744" y="452" width="324" height="202" rx="14" fill="#0D1A2A" stroke="#2A3B56"/>
+<rect x="744" y="468" width="4" height="170" rx="2" fill="#5BE49B"/>
+<rect x="762" y="466" width="165.2" height="23.0" rx="5" fill="#0A2016" stroke="#1E5138"/><text x="773" y="479.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#5BE49B" font-weight="700" text-anchor="start" letter-spacing="0.4">PHASE 1 · IMPLEMENTED</text>
+<text x="762" y="514" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18.5" fill="#F2F7FF" font-weight="700" text-anchor="start">Tamper-evident audit log</text>
+<line x1="762" y1="526" x2="1050" y2="526" stroke="#1E2D45" stroke-width="1"/>
+<text x="762" y="548" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">audit.jsonl · flock · single write</text>
+<text x="762" y="569.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">HMAC-SHA256 hash chain seq/hash</text>
+<text x="762" y="591.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">noctegis audit verify [--from N]</text>
+<text x="762" y="612.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">metadata only · key stays on host</text>
+<text x="762" y="634.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#F6C177" font-weight="400" text-anchor="start">rotation + external anchor → Phase 2</text>
+<polyline points="752,408 906,408 906,450" fill="none" stroke="#3E5A7A" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrowSlate)"/>
+<text x="824" y="400" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="12" fill="#6C819E" font-weight="400" text-anchor="middle">events</text>
+<line x1="232" y1="654" x2="232" y2="672" stroke="#3E5A7A" stroke-width="1.8"/>
+<line x1="563" y1="654" x2="563" y2="672" stroke="#3E5A7A" stroke-width="1.8"/>
+<line x1="906" y1="654" x2="906" y2="672" stroke="#3E5A7A" stroke-width="1.8"/>
+<line x1="232" y1="672" x2="906" y2="672" stroke="#3E5A7A" stroke-width="1.8"/>
+<text x="569" y="692" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="12" fill="#6C819E" font-weight="400" text-anchor="middle">metadata-only events → audit.jsonl</text>
+<text x="56" y="756" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="14" fill="#7FA7C9" font-weight="400" text-anchor="start" letter-spacing="1.6">ROADMAP — WHAT COMES NEXT</text>
+<rect x="56" y="770" width="370" height="214" rx="14" fill="#0A1322" stroke="#22314A"/>
+<rect x="74" y="784" width="49.3" height="23.0" rx="5" fill="#1B1408" stroke="#5C4620"/><text x="85" y="797.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#F6C177" font-weight="700" text-anchor="start" letter-spacing="0.4">NEXT</text>
+<text x="74" y="832" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18" fill="#F2F7FF" font-weight="700" text-anchor="start">Phase 2 · Endpoint hardening</text>
+<line x1="74" y1="844" x2="408" y2="844" stroke="#1E2D45" stroke-width="1"/>
+<text x="74" y="868.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">TPM-sealed keys · peer-credential broker</text>
+<text x="74" y="889.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">kernel / cgroup egress enforcement</text>
+<text x="74" y="911.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">real decoy delivery (namespaces / eBPF)</text>
+<text x="74" y="932.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">seccomp · memory limit · cgroup kill</text>
+<text x="74" y="954.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">audit rotation + external anchoring</text>
+<text x="74" y="975.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">signed releases · SLSA provenance</text>
+<rect x="442" y="770" width="370" height="214" rx="14" fill="#0A1322" stroke="#22314A"/>
+<rect x="460" y="784" width="69.7" height="23.0" rx="5" fill="#111A29" stroke="#2C3E58"/><text x="471" y="797.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#A9BCD4" font-weight="700" text-anchor="start" letter-spacing="0.4">PLANNED</text>
+<text x="460" y="832" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18" fill="#F2F7FF" font-weight="700" text-anchor="start">Phase 3 · Agent containment</text>
+<line x1="460" y1="844" x2="794" y2="844" stroke="#1E2D45" stroke-width="1"/>
+<text x="460" y="868.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">Firecracker microVM / Wasm backends</text>
+<text x="460" y="889.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">MCP + tool-call capability mediation</text>
+<text x="460" y="911.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">TPM 2.0 measured boot + remote attestation</text>
+<text x="460" y="932.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">AMD SEV-SNP · Intel TDX · ARM CCA</text>
+<text x="460" y="954.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">hybrid post-quantum (ML-KEM, ML-DSA)</text>
+<text x="460" y="975.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">attestation-gated mesh channels</text>
+<rect x="828" y="770" width="370" height="214" rx="14" fill="#0A1322" stroke="#22314A"/>
+<rect x="846" y="784" width="172.0" height="23.0" rx="5" fill="#111A29" stroke="#2C3E58"/><text x="857" y="797.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#A9BCD4" font-weight="700" text-anchor="start" letter-spacing="0.4">PLANNED · DESIGN-STAGE</text>
+<text x="846" y="832" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18" fill="#F2F7FF" font-weight="700" text-anchor="start">Phase 4 · Critical infrastructure</text>
+<line x1="846" y1="844" x2="1180" y2="844" stroke="#1E2D45" stroke-width="1"/>
+<text x="846" y="868.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">banking fraud + deepfake-resistant auth</text>
+<text x="846" y="889.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">OT/SCADA passive-first guardrails</text>
+<text x="846" y="911.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">formal spec + refinement proof</text>
+<text x="846" y="932.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">hardware-in-the-loop testbeds</text>
+<text x="846" y="954.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">sector co-maintainers + testbed partners</text>
+<text x="846" y="975.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#F6C177" font-weight="400" text-anchor="start">no inline write control before assessment</text>
+<rect x="1214" y="770" width="370" height="214" rx="14" fill="#0A1322" stroke="#22314A"/>
+<rect x="1232" y="784" width="76.6" height="23.0" rx="5" fill="#111A29" stroke="#2C3E58"/><text x="1243" y="797.5" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="11" fill="#A9BCD4" font-weight="700" text-anchor="start" letter-spacing="0.4">RESEARCH</text>
+<text x="1232" y="832" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18" fill="#F2F7FF" font-weight="700" text-anchor="start">Phase 5 · Adversarial engine</text>
+<line x1="1232" y1="844" x2="1566" y2="844" stroke="#1E2D45" stroke-width="1"/>
+<text x="1232" y="868.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">continuous automated red-teaming</text>
+<text x="1232" y="889.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">zero-knowledge federated threat intel</text>
+<text x="1232" y="911.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#D7E2F1" font-weight="400" text-anchor="start">poisoning-resistant sharing</text>
+<text x="1232" y="932.5" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#F6C177" font-weight="400" text-anchor="start">no code before cryptography review</text>
+<text x="1232" y="954.0" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="13.2" fill="#93A7C2" font-weight="400" text-anchor="start">open design discussion first</text>
+</svg>

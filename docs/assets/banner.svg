@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="460" viewBox="0 0 1600 460">
+<defs>
+<linearGradient id="shieldFill" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#122A44"/>
+  <stop offset="1" stop-color="#08121F"/>
+</linearGradient>
+<linearGradient id="shieldStroke" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#5CE1E6"/>
+  <stop offset="1" stop-color="#A5A0FF"/>
+</linearGradient>
+<linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#081120"/>
+  <stop offset="0.55" stop-color="#060C17"/>
+  <stop offset="1" stop-color="#0A0F1E"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#5CE1E6" stop-opacity="0.16"/>
+  <stop offset="1" stop-color="#5CE1E6" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="textGrad" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/>
+  <stop offset="1" stop-color="#C6E8FF"/>
+</linearGradient>
+<linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#5CE1E6"/>
+  <stop offset="1" stop-color="#A5A0FF"/>
+</linearGradient>
+</defs>
+
+<rect width="1600" height="460" rx="28" fill="url(#bgGrad)"/>
+<circle cx="230" cy="230" r="270" fill="url(#glow)"/>
+<rect x="1" y="1" width="1598" height="458" rx="27" fill="none" stroke="#22314A"/>
+<line x1="1120" y1="70" x2="1240" y2="128" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1240" y1="128" x2="1380" y2="62" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1380" y1="62" x2="1510" y2="130" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1240" y1="128" x2="1180" y2="230" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1380" y1="62" x2="1330" y2="214" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1180" y1="230" x2="1330" y2="214" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1330" y1="214" x2="1470" y2="262" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1470" y1="262" x2="1510" y2="130" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1180" y1="230" x2="1210" y2="330" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1330" y1="214" x2="1370" y2="372" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1470" y1="262" x2="1560" y2="356" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1370" y1="372" x2="1560" y2="356" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1210" y1="330" x2="1370" y2="372" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1210" y1="330" x2="1100" y2="390" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1370" y1="372" x2="1270" y2="430" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1100" y1="390" x2="1270" y2="430" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="430" y1="60" x2="250" y2="40" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1120" y1="70" x2="1470" y2="262" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="250" y1="40" x2="430" y2="60" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="430" y1="60" x2="1120" y2="70" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1320" y1="320" x2="1330" y2="214" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<line x1="1320" y1="320" x2="1370" y2="372" stroke="#1D3350" stroke-width="1" opacity="0.65"/>
+<circle cx="1120" cy="70" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="1240" cy="128" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="1380" cy="62" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<circle cx="1510" cy="130" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="1180" cy="230" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="1330" cy="214" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<circle cx="1470" cy="262" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="1560" cy="356" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="1370" cy="372" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<circle cx="1210" cy="330" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="1100" cy="390" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="1270" cy="430" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<circle cx="430" cy="60" r="2.3" fill="#5CE1E6" opacity="0.55"/>
+<circle cx="250" cy="40" r="2.3" fill="#A5A0FF" opacity="0.55"/>
+<circle cx="1320" cy="320" r="2.3" fill="#2E4A6A" opacity="0.55"/>
+<g transform="translate(86 86) scale(1.12)">
+  <path d="M120 4 L220 42 V118 C220 180 176 222 120 250 C64 222 20 180 20 118 V42 Z" fill="url(#shieldFill)" stroke="url(#shieldStroke)" stroke-width="3.5"/>
+  <path d="M120 24 L200 54 V116 C200 168 164 204 120 228 C76 204 40 168 40 116 V54 Z" fill="none" stroke="#1E3A58" stroke-width="2"/>
+  <path d="M88 176 L88 82 L152 176 L152 82" fill="none" stroke="url(#shieldStroke)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="88" cy="82" r="7.5" fill="#071120" stroke="#5CE1E6" stroke-width="3"/>
+  <circle cx="88" cy="176" r="7.5" fill="#071120" stroke="#5CE1E6" stroke-width="3"/>
+  <circle cx="152" cy="176" r="7.5" fill="#071120" stroke="#A5A0FF" stroke-width="3"/>
+  <circle cx="152" cy="82" r="7.5" fill="#071120" stroke="#A5A0FF" stroke-width="3"/>
+</g>
+<text x="432" y="208" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="92" fill="url(#textGrad)" font-weight="800" text-anchor="start" letter-spacing="10">NOCTEGIS</text>
+<text x="434" y="262" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="26" fill="#BFD2E8" font-weight="500" text-anchor="start">Sovereign Zero-Trust &amp; Anti-Surveillance Security Mesh</text>
+<rect x="434" y="286" width="86" height="4" rx="2" fill="url(#barGrad)"/>
+<text x="434" y="324" font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif" font-size="18" fill="#93A7C2" font-weight="400" text-anchor="start">One shield for the individual — and for critical national infrastructure.</text>
+<rect x="432" y="356" width="273.1" height="25.5" rx="5" fill="#1A1509" stroke="#5A4520"/><text x="443" y="372.0" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13.5" fill="#F6C177" font-weight="700" text-anchor="start" letter-spacing="0.4">PHASE 1 ALPHA · v0.1.0-alpha.2</text><rect x="719.1" y="356" width="281.5" height="25.5" rx="5" fill="#081A1F" stroke="#1E4B55"/><text x="730.1" y="372.0" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13.5" fill="#5CE1E6" font-weight="700" text-anchor="start" letter-spacing="0.4">LINUX · RUST 1.85+ · APACHE-2.0</text><rect x="1014.5699999999999" y="356" width="239.6" height="25.5" rx="5" fill="#11112A" stroke="#38386B"/><text x="1025.57" y="372.0" font-family="JetBrainsMono Nerd Font, JetBrains Mono, Liberation Mono, monospace" font-size="13.5" fill="#A5A0FF" font-weight="700" text-anchor="start" letter-spacing="0.4">SBOM · REPRODUCIBLE BUILDS</text>
+
+</svg>

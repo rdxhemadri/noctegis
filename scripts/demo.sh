@@ -48,8 +48,9 @@ set -e
 echo "reading /etc/hostname inside the sandbox exit code: $read_status (non-zero = denied)"
 
 echo
-echo "==> 5. metadata-only audit trail"
+echo "==> 5. metadata-only audit trail (HMAC hash-chained)"
 noctegis audit tail --limit 6
+noctegis audit verify
 
 echo
 echo "Demo complete. The throwaway home $DEMO_HOME will now be removed."

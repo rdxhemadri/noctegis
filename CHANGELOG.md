@@ -6,7 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Before 1.0, minor versions may include breaking changes; they are called out below.
 
-## Unreleased
+## 0.1.0-alpha.2 - 2027-01-02
+
+Security hardening, tamper-evident audit, and contributor-ready documentation. Still a
+Phase 1 alpha, not externally audited.
 
 ### Security
 
@@ -30,19 +33,23 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 - Built-in telemetry catalog expanded from 28 to 58 high-confidence entries: analytics (PostHog, Plausible, Matomo Cloud, Heap, Flurry, TikTok Pixel, Bing UET, Firebase Analytics), session replay (LogRocket, Smartlook, Mouseflow, Quantum Metric), crash/error reporting (Rollbar, Raygun, Airbrake, Honeybadger, Instabug, New Relic Browser), ad tech (Adobe Analytics/Audience Manager, Amazon Ads, Oracle Moat, HubSpot analytics), and mobile/market analytics (OneSignal, Braze, StatCounter, Umeng, CNZZ, Baidu Tongji). Explicit `allow`/`deny` rules still take precedence.
 - `noctegis audit verify [--from N]` streams the audit log with bounded memory and detects modified, reordered, or missing events, sequence gaps, unknown or partial chain fields, and legacy lines after the chain; `--from N` verifies a rotated/archived segment starting at sequence N.
 - Proxy: `proxy.max_connections` policy field (default `256`, range 1–4096) caps concurrent client connections; excess connections receive `503 Service Unavailable` with `Retry-After: 1` (T-EG-10).
-- Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
-- CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).
-- Repository hardening: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, issue forms, pull request template, CODEOWNERS, Dependabot.
-- Repository hardening (Noctegis pass): `DCO sign-off` and `Dependency review` workflows and required checks; advisory OpenSSF Scorecard analysis (SARIF upload); protected `release` environment restricted to `v*` tags with maintainer approval.
-- Documentation: `README.md`, RFC-0001 (architecture, threat model, phased roadmap), `docs/threat-model.md`, `docs/MVP.md`, `docs/REPRODUCIBLE_BUILDS.md`, `docs/NAMING.md`, `ROADMAP.md`.
+- Documentation and graphics for alpha.2: rewritten `README.md`, architecture banner and diagram, and terminal screenshots rendered from real captured CLI sessions (`docs/assets/transcripts/` rendered by `scripts/render-assets.py`).
+- Contributor and verification docs: `docs/REPRODUCIBLE_BUILDS.md` (reproducible build + SBOM verification and release asset layout), `SUPPORT.md`, `docs/COMMUNITY.md`, `CITATION.cff`, and GitHub Discussion templates.
+- `scripts/demo.sh` now ends with `noctegis audit verify`.
 
 ### Changed
 
-- Renamed the project from Soteria to **Noctegis** and renamed the GitHub repository to `rdxhemadri/noctegis` (owner-authorized final name).
-  - CLI binary is now `noctegis`; home resolution uses `NOCTEGIS_HOME`, `$XDG_CONFIG_HOME/noctegis`, and `~/.config/noctegis`.
-  - Rust crates are now `noctegis-core` and `noctegis-cli`; `NOCTEGIS_BIN` overrides the demo binary.
-  - Decoy derivation domain is `noctegis:decoy:v1`, the disk-serial prefix is `NTG-`, and the proxy decision header is `X-Noctegis-Decision`.
-  - Migration from an earlier alpha install: point `--home`/`NOCTEGIS_HOME` at the existing home or start fresh with `noctegis init`; issued decoys must be re-requested because the derivation domain changed. No compatibility aliases are provided before 1.0.
+- Audit format v2 is additive: new events carry `seq`, `prev_hash`, and `hash`; existing v1 lines stay readable and are reported as unchained. No home or policy migration is required for alpha.1 users.
+- Project version is `0.1.0-alpha.2`; CLI flags and `init --force` behavior are unchanged.
+- README now leads with the goal, an honest status table, and real CLI output; it links the RFC, threat model, and MVP guide for detail.
+
+### Known limitations
+
+The Phase 1 limits in [docs/threat-model.md](docs/threat-model.md) still apply: the proxy is cooperative (not kernel-wide), HTTPS/CONNECT is host-level only with no TLS interception, decoys are issued but not injected into apps, and the sandbox is a process sandbox rather than a VM. In addition:
+
+- The audit HMAC key lives on the same machine, so same-user malware or root can recompute or replace the log; there is no external head anchor or size-based rotation yet, and legacy v1 lines are not authenticated.
+- The loopback proxy still connects to resolved loopback/private/link-local/metadata addresses; a default-deny design is open in [Discussion #87](https://github.com/rdxhemadri/noctegis/discussions/87).
+- Releases are not signed, and no third party has independently audited or reproduced them.
 
 ## 0.1.0-alpha.1 - 2027-01-01
 
@@ -72,12 +79,25 @@ First public alpha: a narrow Linux endpoint MVP with three working pieces and an
   - `noctegis doctor`: checks home, policy, decoy derivation, and runs a `/bin/true` sandbox self-test.
   - `noctegis audit tail`: reads the last N JSONL audit events, skipping malformed lines.
   - Home resolution: `--home`, `$NOCTEGIS_HOME`, `$XDG_CONFIG_HOME/noctegis`, then `~/.config/noctegis`.
+- **CI, supply chain, and repository hardening**
+  - Reference CI workflow (fmt, clippy, tests on stable + MSRV 1.85, SBOM, reproducible build check, `cargo audit`, CodeQL).
+  - CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).
+  - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, issue forms, pull request template, CODEOWNERS, Dependabot.
+  - `DCO sign-off` and `Dependency review` workflows and required checks; advisory OpenSSF Scorecard analysis (SARIF upload); protected `release` environment restricted to `v*` tags with maintainer approval.
+- **Documentation:** `README.md`, RFC-0001 (architecture, threat model, phased roadmap), `docs/threat-model.md`, `docs/MVP.md`, `docs/NAMING.md`, `ROADMAP.md`.
 - **Tests:** 42 unit and integration tests covering policy parsing, egress rules, DLP, decoy derivation, proxy behavior, sandbox confinement/timeout/network isolation, and CLI flows.
+
+### Changed
+
+- Renamed the project from Soteria to **Noctegis** and renamed the GitHub repository to `rdxhemadri/noctegis` (owner-authorized final name).
+  - CLI binary is now `noctegis`; home resolution uses `NOCTEGIS_HOME`, `$XDG_CONFIG_HOME/noctegis`, and `~/.config/noctegis`.
+  - Rust crates are now `noctegis-core` and `noctegis-cli`; `NOCTEGIS_BIN` overrides the demo binary.
+  - Decoy derivation domain is `noctegis:decoy:v1`, the disk-serial prefix is `NTG-`, and the proxy decision header is `X-Noctegis-Decision`.
+  - Migration from an earlier alpha install: point `--home`/`NOCTEGIS_HOME` at the existing home or start fresh with `noctegis init`; issued decoys must be re-requested because the derivation domain changed. No compatibility aliases are provided before 1.0.
 
 ### Known limitations
 
 See [docs/threat-model.md](docs/threat-model.md) and [docs/MVP.md](docs/MVP.md). In short:
 the proxy is cooperative (not transparent or kernel-wide); HTTPS/CONNECT is host-level only with no TLS interception;
 decoy values are not yet injected into applications or kernel interfaces; the sandbox is a process sandbox, not a VM, and does not
-limit memory or surviving detached processes; the audit log is not signed or tamper-evident; nothing has been externally audited.
-
+limit memory or surviving detached processes; the audit log is unsigned; nothing has been externally audited.
