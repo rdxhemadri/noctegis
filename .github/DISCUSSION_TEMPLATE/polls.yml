@@ -1,0 +1,37 @@
+title: "[Poll] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Polls are usually opened by the maintainer to prioritize work, but focused
+        community polls about usage or priorities are welcome. Do not use polls for
+        bug reports or vulnerability reports. Create the actual options with
+        GitHub's poll feature after opening the Discussion.
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you asking?
+      description: State the decision the poll informs and any constraints (phase, scope, maintainer bandwidth).
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options and trade-offs
+      description: List the poll options and briefly explain the cost or risk of each.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and deadlines
+      description: Link relevant issues, Discussions, roadmap items, or milestone dates.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched for an existing poll on this topic.
+          required: true
+        - label: This is not a security or bug report.
+          required: true

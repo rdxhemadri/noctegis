@@ -1,0 +1,46 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an idea before it becomes an issue. Noctegis is honest about scope:
+        Phase 1 is a narrow Linux endpoint alpha, and later phases are design-only.
+        Strong ideas state the threat, the user, and the failure modes.
+
+        Read [ROADMAP.md](https://github.com/rdxhemadri/noctegis/blob/main/ROADMAP.md) and
+        [docs/threat-model.md](https://github.com/rdxhemadri/noctegis/blob/main/docs/threat-model.md) first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or threat
+      description: What threat, gap, or user need does this address? Who is the adversary or user?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: How would it work at a high level? Which phase or component does it fit?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and trade-offs
+      description: What else did you consider? What new attack surface, dependencies, or UX costs does it add?
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and first step
+      description: What is the smallest useful first step (issue, RFC, prototype, test)?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing Discussions, issues, and the RFC for duplicates.
+          required: true
+        - label: This post contains no undisclosed vulnerability details or private data.
+          required: true
+        - label: I am not asking Noctegis to claim protections it cannot deliver (see "Claims we will not make" in RFC-0001).
+          required: true

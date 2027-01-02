@@ -16,10 +16,13 @@ issue.
   is not.
 - Browse issues labeled `good first issue` and `help wanted`. If you want to work on
   something larger, open a Discussion or an issue first so we can agree on scope.
+  See [docs/COMMUNITY.md](docs/COMMUNITY.md) for the label map, moderation rules, and
+  how to get a `good first issue` reviewed quickly.
 - Hardware testers: see the hardware-testing issue; test results for TPM 2.0,
   SEV-SNP, TDX, ARM CCA, mobile/Android, OT/SCADA, and non-x86 Linux are wanted.
 - Reviewing claims and docs is a real contribution. If something overstates what the
   code does, open an issue or PR.
+- Where to ask questions or report issues: [SUPPORT.md](SUPPORT.md) is the quick map.
 
 ## Development setup
 
@@ -167,8 +170,10 @@ the same care as code changes.
 
 ## Getting help
 
-Open a GitHub Discussion for questions and proposals, or an issue for concrete bugs and
-tasks. If Discussions are not yet enabled on the repository, open an issue and a
-maintainer will move it. For conduct concerns, follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Read [SUPPORT.md](SUPPORT.md) for the quick map: GitHub Discussions for questions and
+proposals (see [docs/COMMUNITY.md](docs/COMMUNITY.md) for categories, labels, cadence,
+and moderation rules), issues for concrete bugs and tasks, and
+[SECURITY.md](SECURITY.md) for private vulnerability reports. For conduct concerns,
+follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 Thank you for helping make Noctegis real.

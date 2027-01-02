@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use Noctegis in research, teaching, or a security assessment, please cite the software release you used."
+title: "Noctegis: Sovereign Zero-Trust & Anti-Surveillance Security Mesh"
+abstract: >-
+  Noctegis is an open-source security mesh for sovereign, zero-trust and
+  anti-surveillance enforcement on endpoints. This repository contains the Phase 1
+  Linux endpoint MVP: a local egress proxy with DLP and a curated telemetry catalog,
+  per-app rotating decoy machine identities, a rootless process sandbox for local AI
+  agents, and a metadata-only tamper-evident audit log. It is alpha software and has
+  not been independently audited.
+type: software
+authors:
+  - family-names: "rdxhemadri"
+    given-names: "Hemadri"
+    alias: "rdxhemadri"
+    website: "https://github.com/rdxhemadri"
+  - name: "Noctegis contributors"
+repository-code: "https://github.com/rdxhemadri/noctegis"
+url: "https://github.com/rdxhemadri/noctegis"
+license: Apache-2.0
+license-url: "https://github.com/rdxhemadri/noctegis/blob/main/LICENSE"
+keywords:
+  - security
+  - zero-trust
+  - privacy
+  - anti-surveillance
+  - egress-proxy
+  - sandboxing
+  - audit-log
+  - rust
