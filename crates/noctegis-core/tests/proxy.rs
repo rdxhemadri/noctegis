@@ -90,7 +90,13 @@ fn send_raw(addr: SocketAddr, request: &str) -> String {
     stream.write_all(request.as_bytes()).unwrap();
     stream.flush().unwrap();
     let mut response = Vec::new();
-    stream.read_to_end(&mut response).unwrap();
+    match stream.read_to_end(&mut response) {
+        Ok(_) => {}
+        // A rejected request may leave unread bytes in the socket buffer, so
+        // the kernel can reset the connection after the error response.
+        Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => {}
+        Err(e) => panic!("failed to read proxy response: {e}"),
+    }
     String::from_utf8_lossy(&response).into_owned()
 }
 
@@ -592,4 +598,232 @@ fn enforces_connection_cap_and_releases_slots() {
         );
         thread::sleep(Duration::from_millis(50));
     }
+}
+
+#[test]
+fn malformed_and_ambiguous_request_corpus_never_reaches_upstream() {
+    let temp = TempHome::new(None);
+    let (upstream, rx) = spawn_http_upstream("corpus upstream must not be reached");
+    let proxy = RunningProxy::start(&temp.home);
+
+    let origin = format!("http://{upstream}");
+    let too_many_headers: String = (0..129).map(|i| format!("X-H{i}: v\r\n")).collect();
+    let huge_header_value = "a".repeat(8200);
+    let huge_header_block = "a".repeat(70_000);
+
+    let cases: Vec<(&str, String, &str)> = vec![
+        (
+            "duplicate Host on absolute-form",
+            format!("GET {origin}/ HTTP/1.1\r\nHost: a.example\r\nHost: b.example\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "duplicate Host on origin-form",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "missing Host on origin-form",
+            "GET / HTTP/1.1\r\n\r\n".into(),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "obsolete line folding",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX-Test: a\r\n b\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "header name with space",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nBad Header: x\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "header name with parentheses",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX(Bad): x\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "header name with DEL",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX-Bad\u{7f}: x\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "empty header name",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\n: value\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "header without colon",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nNotAHeader\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "control byte in header value",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX-Test: bad\u{1}value\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "DEL in header value",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX-Test: bad\u{7f}value\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "oversized header value",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX-Test: {huge_header_value}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "too many headers",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\n{too_many_headers}\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "oversized header block",
+            format!("GET / HTTP/1.1\r\nHost: {upstream}\r\nX-Big: {huge_header_block}\r\n\r\n"),
+            "HTTP/1.1 431 Request Header Fields Too Large",
+        ),
+        (
+            "double space in request line",
+            format!("GET  {origin}/ HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "missing HTTP version",
+            format!("GET {origin}/\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "space inside request target",
+            format!("GET {origin}/a b HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "raw NUL in target",
+            format!("GET {origin}/\u{0} HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "lowercase method",
+            format!("get {origin}/ HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "unsupported HTTP version",
+            format!("GET {origin}/ HTTP/2.0\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "origin-form path starting with //",
+            format!("GET //evil.example/path HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "absolute-form path starting with //",
+            format!("GET {origin}//evil/path HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "userinfo in absolute-form authority",
+            format!("GET http://user@{upstream}/ HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "userinfo in Host header",
+            format!("GET / HTTP/1.1\r\nHost: user@{upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "https in absolute-form",
+            format!("GET https://{upstream}/ HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "unsupported scheme",
+            format!("GET ftp://{upstream}/ HTTP/1.1\r\nHost: {upstream}\r\n\r\n"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "zero port",
+            "GET http://127.0.0.1:0/ HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n".into(),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "out-of-range port",
+            "GET http://127.0.0.1:70000/ HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n".into(),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "non-canonical Content-Length",
+            format!(
+                "POST {origin}/ HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: +5\r\n\r\nhello"
+            ),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "negative Content-Length",
+            format!(
+                "POST {origin}/ HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: -1\r\n\r\nhello"
+            ),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "duplicate Content-Length",
+            format!(
+                "POST {origin}/ HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\nhello"
+            ),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "Transfer-Encoding body",
+            format!(
+                "POST {origin}/ HTTP/1.1\r\nHost: {upstream}\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+            ),
+            "HTTP/1.1 501 Not Implemented",
+        ),
+        (
+            "body without Content-Length",
+            format!("POST {origin}/ HTTP/1.1\r\nHost: {upstream}\r\n\r\nhello"),
+            "HTTP/1.1 400 Bad Request",
+        ),
+        (
+            "surplus bytes after Content-Length body",
+            format!(
+                "POST {origin}/ HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: 5\r\n\r\nhelloEXTRA"
+            ),
+            "HTTP/1.1 400 Bad Request",
+        ),
+    ];
+
+    for (name, request, expected) in cases {
+        let response = send_raw(proxy.addr, &request);
+        assert!(
+            response.starts_with(expected),
+            "case {name:?}: expected {expected}, got {response:?}"
+        );
+    }
+
+    assert!(
+        rx.try_recv().is_err(),
+        "a malformed or ambiguous request reached the upstream"
+    );
+}
+
+#[test]
+fn accepts_rfc9110_token_header_names() {
+    let temp = TempHome::new(None);
+    let (upstream, rx) = spawn_http_upstream("ok");
+    let proxy = RunningProxy::start(&temp.home);
+
+    let request = format!(
+        "GET http://{upstream}/ HTTP/1.1\r\nHost: {upstream}\r\nX-Odd_Name!#$%&'*+.^_`|~: token-value\r\n\r\n"
+    );
+    let response = send_raw(proxy.addr, &request);
+    assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
+
+    let received = rx.recv_timeout(Duration::from_secs(3)).unwrap();
+    let lower = received.to_ascii_lowercase();
+    assert!(
+        lower.contains("x-odd_name!#$%&'*+.^_`|~: token-value"),
+        "{received}"
+    );
 }

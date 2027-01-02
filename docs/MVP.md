@@ -139,11 +139,16 @@ than spawning more threads.
   authority, hop-by-hop headers (`Connection`, `Proxy-Connection`, `Proxy-Authorization`,
   `Keep-Alive`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) are stripped, and
   `Connection: close` is forced upstream. Responses are relayed until EOF.
-- Requests are fail-closed on ambiguous framing: `Transfer-Encoding` is rejected
-  (`501`), multiple `Content-Length` headers and invalid lengths are rejected (`400`),
-  bodies larger than `dlp.max_inspect_body_bytes` are rejected (`413`), headers over
-  64 KiB or more than 128 headers are rejected (`431`/`400`), and unexpected bytes
-  without a `Content-Length` are rejected.
+- Requests are fail-closed on ambiguous parsing and framing: the request line requires
+  single-space separators, methods are uppercase tokens, header names must be RFC 9110
+  tokens (`tchar`), obsolete line folding and duplicate `Host` headers are rejected,
+  origin-form targets and absolute-form paths beginning with `//` are rejected,
+  `Transfer-Encoding` is rejected (`501`), multiple `Content-Length` headers and
+  invalid or non-canonical lengths are rejected (`400`), bodies larger than
+  `dlp.max_inspect_body_bytes` are rejected (`413`), headers over 64 KiB or more than
+  128 headers are rejected (`431`/`400`), and bytes beyond the declared
+  `Content-Length` or sent without a `Content-Length` are rejected (`400`). The
+  regression corpus lives in `crates/noctegis-core/tests/proxy.rs`.
 - `Expect: 100-continue` is answered with `HTTP/1.1 100 Continue` after policy,
   framing, and body-size checks pass, then the body is read and inspected as usual
   (HTTP/1.0 clients get no interim response). The `Expect` header is never forwarded
