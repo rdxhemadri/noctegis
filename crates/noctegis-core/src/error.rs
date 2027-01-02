@@ -33,6 +33,9 @@ pub enum Error {
     #[error("proxy error: {0}")]
     Proxy(String),
 
+    #[error("audit error: {0}")]
+    Audit(String),
+
     #[error("{0}")]
     Other(String),
 }

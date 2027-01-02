@@ -189,7 +189,7 @@ codes. Future layers should extend these rather than silently changing semantics
 | Agent filesystem | Landlock allowlist (`ABI::V1`, hard requirement) | **Kernel-enforced** within Landlock's model |
 | Agent network | Fresh user + network namespace, loopback down | **Kernel-enforced** |
 | Agent lifetime | rlimits + process-group timeout kill | Kernel-enforced for the group; **detached sessions can survive** |
-| Audit integrity | `0600` file, fail-closed append | Local-permission only; **not signed or tamper-evident** |
+| Audit integrity | `0600` file, fail-closed append, HMAC-SHA256 hash chain, `audit verify` | Local key (`master.key`); same-user malware/root can recompute; tail truncation needs an external head anchor; no TPM/remote sink |
 
 ## 5. Trust model and threat summary
 
@@ -566,8 +566,12 @@ test plans.
   changes require migration notes and a changelog entry.
 - **Audit events (`audit.jsonl`)** are JSON objects with `ts_unix_ms`, `kind`, `actor`,
   `action`, `target`, `decision`, `reason`. New fields must be additive; values must
-  never contain payloads, secrets, or decoy identifiers. A future hash-chain format
-  should preserve readability of old logs and be documented in an RFC.
+  never contain payloads, secrets, or decoy identifiers. Since `0.1.0-alpha.2`,
+  chained events add `seq`, `prev_hash`, and `hash` (HMAC-SHA256 keyed by a
+  domain-separated subkey derived from `master.key`); v1 lines without those fields
+  remain readable and are reported as unchained. `noctegis audit verify [--from N]`
+  checks local chain consistency within the limits documented in `docs/MVP.md`;
+  external anchoring and rotation remain follow-up work.
 - **Decoy broker protocol** is one JSON object per line over a Unix socket. It rejects
   unknown fields and oversized requests. Versioned additions must remain backward
   compatible or negotiate a new socket path.

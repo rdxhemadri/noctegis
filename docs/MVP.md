@@ -50,13 +50,16 @@ that order) selects the Noctegis home. `noctegis init` creates:
 | `policy.json` | All configuration | `0644` inside the home |
 | `master.key` | 256-bit hex master key for decoy derivation | `0600` |
 | `audit.jsonl` | Append-only JSONL audit metadata (created on first event) | `0600` (enforced on append) |
+| `audit.lock` | Empty lock file serializing audit appends across processes | `0600` |
 | `decoy.sock` | Decoy broker socket (created by `decoy serve`) | `0600` |
 | `workspace/` | Default sandbox workspace | created on demand |
 
 `noctegis init` is idempotent: existing valid files are kept, and an existing home
 directory is tightened to `0700`. Symlinks at `policy.json`, `master.key` or
 `audit.jsonl` are refused. `noctegis init --force` replaces `policy.json` and rotates
-`master.key`, which invalidates every previously issued decoy. `noctegis doctor`
+`master.key`, which invalidates every previously issued decoy and stops the existing
+audit hash chain from verifying or accepting new events (archive `audit.jsonl` before
+rotating). `noctegis doctor`
 verifies the home permissions (home `0700`, `master.key` and `audit.jsonl` `0600`,
 owned by the current user, and `policy.json` not group/world-writable), policy, key,
 decoy derivation, and runs a `/bin/true` sandbox self-test; it exits non-zero with a
@@ -185,14 +188,15 @@ cannot be written, the request is denied (`503`) rather than allowed unaudited.
 Example audit events (`audit.jsonl`):
 
 ```json
-{"ts_unix_ms":1798788550887,"kind":"egress","actor":"proxy","action":"GET","target":"www.google-analytics.com:80","decision":"deny","reason":"telemetry_block"}
-{"ts_unix_ms":1798788550901,"kind":"egress","actor":"proxy","action":"CONNECT","target":"example.com:443","decision":"allow","reason":"default_allow"}
-{"ts_unix_ms":1798788550912,"kind":"egress","actor":"proxy","action":"POST","target":"127.0.0.1:9","decision":"deny","reason":"dlp_block:github-token"}
+{"ts_unix_ms":1798788550887,"kind":"decoy","actor":"cli","action":"issue","target":"firefox","decision":"allow","reason":"mac","seq":1,"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","hash":"ea36dad839332693fb7663cad389fbba09fbaea619c9b5ee2460bc885231b19b"}
+{"ts_unix_ms":1798788550901,"kind":"decoy","actor":"cli","action":"issue","target":"firefox","decision":"allow","reason":"gpu-serial","seq":2,"prev_hash":"ea36dad839332693fb7663cad389fbba09fbaea619c9b5ee2460bc885231b19b","hash":"c4fd62351d992cb21aabe6211c43b15869af0fbcda481c0153a6f2413b2c1358"}
 ```
 
 Audit events contain metadata only: never request bodies, paths, queries, prompts,
-tokens, or decoy values. `target` is `host:port`; `action` is the HTTP method or
-`CONNECT`.
+tokens, or decoy values. `target` is `host:port` for egress events and the app or
+program label for decoy/agent events; `action` is the HTTP method, `CONNECT`, or the
+command action. Events written since audit format v2 also carry `seq`, `prev_hash`,
+and `hash` (see [Tamper-evident audit log](#4-tamper-evident-audit-log)).
 
 ### Limits you must know
 
@@ -372,6 +376,80 @@ Specifically:
 
 Firecracker microVM and WebAssembly backends, cgroup resource accounting, seccomp, and
 tool-call mediation are Phase 3.
+
+## 4. Tamper-evident audit log
+
+`audit.jsonl` is written by the proxy, decoy broker, and CLI under an exclusive
+`flock` on `audit.lock`, and each event is appended as a single JSON line. If an
+append fails (unwritable log, malformed tail, or failed tail verification), the proxy
+denies the request (`503`) instead of allowing it unaudited.
+
+### Format v2 (additive)
+
+Since audit format v2, every appended event adds three fields after the metadata:
+
+| Field | Meaning |
+| --- | --- |
+| `seq` | 1-based position in the hash chain |
+| `prev_hash` | `hash` of the previous chained event; 64 zeros for `seq: 1` |
+| `hash` | Hex HMAC-SHA256 over the event fields, `seq`, and `prev_hash` |
+
+The HMAC key is derived from `master.key` with a domain-separation label, so audit
+and decoy derivations never reuse the same key bytes directly. Fields are
+length-prefixed in the MAC input to avoid ambiguity. Legacy v1 lines (the seven
+metadata fields only) remain readable and are reported as unchained. When a v1 log
+has no chain yet, the next append starts a chain at `seq: 1` after the legacy lines.
+
+### Commands
+
+```bash
+noctegis audit tail --limit 20      # print the newest events as JSON lines (bounded scan)
+noctegis audit verify               # verify the whole chain from sequence 1
+noctegis audit verify --from 500     # verify a segment starting at sequence 500
+```
+
+`audit verify` streams the file with a bounded line buffer and checks:
+
+- every line is valid UTF-8 JSON with exactly the expected fields (unknown or
+  duplicate keys, blank lines, and unterminated lines fail);
+- legacy v1 lines appear only before the chain starts;
+- the first chained event is `seq: 1` with `prev_hash` equal to the genesis hash
+  (or `seq == --from` when verifying a later segment);
+- `seq` increments by one with no gaps, duplicates, or reordering;
+- `prev_hash` equals the previous event's `hash`;
+- each `hash` is a valid 64-character lowercase hex HMAC for that event and key.
+
+On success it prints the verified count, sequence range, and head hash; on failure it
+prints the line number and reason and exits non-zero. `--from N` exists for rotated or
+archived segments: it checks consistency from `N` onward but cannot verify the link to
+earlier events.
+
+```text
+$ noctegis audit verify
+audit verify: OK
+  events: 2 chained, 0 legacy (unchained)
+  sequence: 1..2
+  head: c4fd62351d992cb21aabe6211c43b15869af0fbcda481c0153a6f2413b2c1358
+  scope: local consistency only; record the head hash externally to detect tail truncation or whole-file replacement
+```
+
+### Honest limits
+
+- **The key lives on the same machine.** Same-user malware or root can read
+  `master.key`, recompute the entire chain, or replace the file wholesale. The chain
+  detects modification by anyone without the key and detects accidental corruption,
+  but it is not tamper-proof against the account that owns the home.
+- **No external anchor.** Deleting or truncating the newest tail events leaves a
+  shorter chain that still verifies. Record the printed head hash somewhere off the
+  machine (ticket, git commit, append-only sink) if you need to detect that.
+- **Legacy lines are not protected.** Unchained v1 events before the chain are
+  counted and reported, not authenticated.
+- **Key rotation resets continuity.** `noctegis init --force` rotates `master.key`;
+  existing events fail verification with that key and appends fail closed until the
+  old `audit.jsonl` is archived and moved aside. A verifier needs the key that wrote
+  the log.
+- **No size-based rotation yet.** `audit.jsonl` grows until you archive it; rotation
+  and retention are tracked as follow-up work.
 
 ## Policy reference
 

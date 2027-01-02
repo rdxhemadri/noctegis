@@ -11,6 +11,7 @@ use crate::policy::Policy;
 pub const POLICY_FILE: &str = "policy.json";
 pub const KEY_FILE: &str = "master.key";
 pub const AUDIT_FILE: &str = "audit.jsonl";
+pub const AUDIT_LOCK_FILE: &str = "audit.lock";
 pub const DECOY_SOCKET: &str = "decoy.sock";
 pub const WORKSPACE_DIR: &str = "workspace";
 
@@ -89,6 +90,10 @@ impl NoctegisHome {
 
     pub fn audit_path(&self) -> PathBuf {
         self.root.join(AUDIT_FILE)
+    }
+
+    pub fn audit_lock_path(&self) -> PathBuf {
+        self.root.join(AUDIT_LOCK_FILE)
     }
 
     pub fn decoy_socket_path(&self) -> PathBuf {
