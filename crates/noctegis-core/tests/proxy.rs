@@ -438,6 +438,114 @@ fn rejects_noncanonical_content_length_without_reaching_upstream() {
 }
 
 #[test]
+fn answers_expect_100_continue_and_strips_expect_header() {
+    let temp = TempHome::new(None);
+    let (upstream, rx) = spawn_http_upstream("uploaded");
+    let proxy = RunningProxy::start(&temp.home);
+
+    let mut stream = TcpStream::connect(proxy.addr).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    stream
+        .set_write_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+
+    let head = format!(
+        "POST http://{upstream}/upload HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: 11\r\nExpect: 100-continue\r\n\r\n"
+    );
+    stream.write_all(head.as_bytes()).unwrap();
+    stream.flush().unwrap();
+
+    let interim = read_connect_header(&mut stream);
+    assert_eq!(interim, "HTTP/1.1 100 Continue\r\n\r\n");
+
+    // Nothing may reach the upstream until the body has been sent and inspected.
+    thread::sleep(Duration::from_millis(100));
+    assert!(
+        rx.try_recv().is_err(),
+        "request was forwarded before the body was sent"
+    );
+
+    stream.write_all(b"hello world").unwrap();
+    stream.flush().unwrap();
+    let mut response = String::new();
+    stream.read_to_string(&mut response).unwrap();
+    assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
+    assert!(response.ends_with("uploaded"), "{response}");
+
+    let received = rx.recv_timeout(Duration::from_secs(3)).unwrap();
+    assert!(
+        received.starts_with("POST /upload HTTP/1.1\r\n"),
+        "{received}"
+    );
+    assert!(received.ends_with("\r\n\r\nhello world"), "{received}");
+    assert!(
+        !received.to_ascii_lowercase().contains("expect"),
+        "Expect header was forwarded upstream: {received}"
+    );
+}
+
+#[test]
+fn expect_100_continue_is_not_sent_to_http_1_0_clients() {
+    let temp = TempHome::new(None);
+    let (upstream, rx) = spawn_http_upstream("ok");
+    let proxy = RunningProxy::start(&temp.home);
+
+    let request = format!(
+        "POST http://{upstream}/upload HTTP/1.0\r\nHost: {upstream}\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\nhello"
+    );
+    let response = send_raw(proxy.addr, &request);
+    assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
+    assert!(!response.contains("100 Continue"), "{response}");
+    let received = rx.recv_timeout(Duration::from_secs(3)).unwrap();
+    assert!(received.ends_with("\r\n\r\nhello"), "{received}");
+    assert!(
+        !received.to_ascii_lowercase().contains("expect"),
+        "{received}"
+    );
+}
+
+#[test]
+fn rejects_unsupported_expectation_without_reaching_upstream() {
+    let temp = TempHome::new(None);
+    let (upstream, rx) = spawn_http_upstream("should not be reached");
+    let proxy = RunningProxy::start(&temp.home);
+
+    for value in ["something-else", "100-continue, 100-continue", ""] {
+        let request = format!(
+            "POST http://{upstream}/upload HTTP/1.1\r\nHost: {upstream}\r\nContent-Length: 5\r\nExpect: {value}\r\n\r\nhello"
+        );
+        let response = send_raw(proxy.addr, &request);
+        assert!(
+            response.starts_with("HTTP/1.1 417 Expectation Failed"),
+            "Expect {value:?} produced: {response}"
+        );
+    }
+    assert!(
+        rx.try_recv().is_err(),
+        "an unsupported Expect request reached the upstream"
+    );
+
+    let response = send_raw(
+        proxy.addr,
+        "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\nExpect: 100-continue\r\n\r\n",
+    );
+    assert!(
+        response.starts_with("HTTP/1.1 417 Expectation Failed"),
+        "{response}"
+    );
+
+    let events = read_tail(&temp.home, 20).unwrap();
+    assert!(
+        events
+            .iter()
+            .any(|e| e.decision == "deny" && e.reason == "unsupported_expectation"),
+        "{events:?}"
+    );
+}
+
+#[test]
 fn enforces_connection_cap_and_releases_slots() {
     let mut policy = Policy::default();
     policy.proxy.max_connections = 1;
