@@ -242,7 +242,9 @@ noctegis decoy serve --socket /run/user/1000/noctegis-decoy.sock
 ```
 
 The broker speaks one JSON request per line (max 8 KiB) over a Unix stream socket, with
-2-second read/write timeouts:
+2-second read/write timeouts. Each client is handled on its own thread so an idle or
+slow client cannot delay other applications; up to 32 clients are served concurrently
+and further connections receive `{"ok":false,"error":"decoy broker is busy; retry shortly"}`:
 
 ```json
 {"app":"firefox"}

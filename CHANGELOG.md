@@ -10,6 +10,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Security
 
+- Audit appends now take an exclusive `flock` and write each JSON line with a single `write_all`, so concurrent proxy or decoy-broker writers cannot interleave or corrupt `audit.jsonl`.
 - Tighten a pre-existing Noctegis home directory to `0700` during `init`, and make `doctor` verify ownership and modes of the home, `master.key`, and `audit.jsonl` (T-CL-01).
 - Open `policy.json`, `master.key`, and `audit.jsonl` with `O_NOFOLLOW | O_CLOEXEC` and apply file modes through the opened descriptor; symlinks are refused and pre-existing looser audit/key files are corrected on write (T-CL-02, T-CL-05).
 - Proxy: require `Content-Length` to be canonical ASCII decimal digits; values such as `+5`, `0x5`, or `5 5` are rejected with `400` and never forwarded (T-EG-05).
@@ -17,6 +18,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Fixed
 
+- Decoy broker handles each client on its own thread (capped at 32 concurrent clients; excess clients receive a `busy` error) so one idle or slow client can no longer block decoy requests from other apps (T-DC-07).
 - Proxy answers `Expect: 100-continue` with an interim `100 Continue` after policy and framing checks, then reads and inspects the body; `Expect` is stripped before forwarding, unsupported expectations get `417 Expectation Failed`, and `Expect` on `CONNECT` is rejected.
 - `audit tail` now scans `audit.jsonl` backwards in bounded chunks (max 16 MiB scanned, 64 KiB max line) instead of loading the whole file into memory, and refuses a symlinked audit file.
 
