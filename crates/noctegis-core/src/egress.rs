@@ -38,6 +38,36 @@ pub const TELEMETRY_PATTERNS: &[&str] = &[
     "*.adsrvr.org",
     "*.clarity.ms",
     "*.connect.facebook.net",
+    "*.analytics.tiktok.com",
+    "bat.bing.com",
+    "*.app-measurement.com",
+    "*.posthog.com",
+    "*.plausible.io",
+    "*.matomo.cloud",
+    "*.heapanalytics.com",
+    "*.flurry.com",
+    "*.logrocket.com",
+    "*.smartlook.com",
+    "*.mouseflow.com",
+    "*.quantummetric.com",
+    "*.rollbar.com",
+    "*.raygun.io",
+    "*.airbrake.io",
+    "*.honeybadger.io",
+    "*.instabug.com",
+    "*.nr-data.net",
+    "*.omtrdc.net",
+    "*.2o7.net",
+    "*.demdex.net",
+    "*.amazon-adsystem.com",
+    "*.moatads.com",
+    "*.hs-analytics.net",
+    "*.onesignal.com",
+    "*.braze.com",
+    "*.statcounter.com",
+    "*.umeng.com",
+    "*.cnzz.com",
+    "hm.baidu.com",
 ];
 
 /// A hostname pattern. `*.example.com` matches both `example.com` and any
@@ -270,6 +300,63 @@ mod tests {
         // Wildcards also cover the apex domain.
         let apex = engine.evaluate("sentry.io");
         assert_eq!(apex.reason, "telemetry_block");
+    }
+
+    #[test]
+    fn expanded_telemetry_catalog_blocks_representative_endpoints() {
+        let engine = engine_with(|_| {});
+        let blocked = [
+            // Analytics and session replay
+            "www.google-analytics.com",
+            "analytics.tiktok.com",
+            "bat.bing.com",
+            "firebaselogging-pa.app-measurement.com",
+            "us.i.posthog.com",
+            "plausible.io",
+            "my-site.matomo.cloud",
+            "heapanalytics.com",
+            "data.flurry.com",
+            "cdn.logrocket.com",
+            "web.smartlook.com",
+            "cdn.mouseflow.com",
+            "collect.quantummetric.com",
+            // Crash and error reporting
+            "api.rollbar.com",
+            "api.raygun.io",
+            "api.airbrake.io",
+            "api.honeybadger.io",
+            "api.instabug.com",
+            "bam.nr-data.net",
+            // Advertising and measurement
+            "omtrdc.net",
+            "metric.2o7.net",
+            "dpm.demdex.net",
+            "c.amazon-adsystem.com",
+            "px.moatads.com",
+            "js.hs-analytics.net",
+            "onesignal.com",
+            "sdk.braze.com",
+            "statcounter.com",
+            "www.umeng.com",
+            "cnzz.com",
+            "hm.baidu.com",
+        ];
+        for host in blocked {
+            let decision = engine.evaluate(host);
+            assert!(!decision.allowed(), "{host} should be blocked");
+            assert_eq!(decision.reason, "telemetry_block", "{host}");
+        }
+
+        // Unrelated lookalikes must not be caught by the catalog.
+        for host in [
+            "notbat.bing.com",
+            "example.com",
+            "plausible.io.evil.test",
+            "myplausible.io",
+            "hn.baidu.com",
+        ] {
+            assert_eq!(engine.evaluate(host).reason, "default_allow", "{host}");
+        }
     }
 
     #[test]

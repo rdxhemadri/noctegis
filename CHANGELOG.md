@@ -21,6 +21,7 @@ Before 1.0, minor versions may include breaking changes; they are called out bel
 
 ### Added
 
+- Built-in telemetry catalog expanded from 28 to 58 high-confidence entries: analytics (PostHog, Plausible, Matomo Cloud, Heap, Flurry, TikTok Pixel, Bing UET, Firebase Analytics), session replay (LogRocket, Smartlook, Mouseflow, Quantum Metric), crash/error reporting (Rollbar, Raygun, Airbrake, Honeybadger, Instabug, New Relic Browser), ad tech (Adobe Analytics/Audience Manager, Amazon Ads, Oracle Moat, HubSpot analytics), and mobile/market analytics (OneSignal, Braze, StatCounter, Umeng, CNZZ, Baidu Tongji). Explicit `allow`/`deny` rules still take precedence.
 - Proxy: `proxy.max_connections` policy field (default `256`, range 1–4096) caps concurrent client connections; excess connections receive `503 Service Unavailable` with `Retry-After: 1` (T-EG-10).
 - Reference CI workflow (fmt, clippy, tests, SBOM, reproducible build check, `cargo audit`).
 - CycloneDX SBOM generator (`scripts/generate-sbom.py`) and reproducible build verifier (`scripts/verify-reproducible-build.sh`).

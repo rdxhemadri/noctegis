@@ -102,10 +102,13 @@ Patterns:
 - URLs, ports, paths, and whitespace are rejected in patterns.
 
 The built-in catalog is a deliberately small, reviewable list of high-confidence
-analytics, ads, crash-reporting, and session-replay endpoints (28 entries such as
+analytics, ads, crash-reporting, and session-replay endpoints (58 entries such as
 `*.google-analytics.com`, `*.sentry.io`, `*.mixpanel.com`, `*.hotjar.com`,
-`*.doubleclick.net`). It is a starting point, not a complete blocklist. Add explicit
+`*.doubleclick.net`, `*.posthog.com`, `*.logrocket.com`, `*.rollbar.com`, `*.omtrdc.net`).
+It is a starting point, not a complete blocklist. Add explicit
 `deny` rules for more, or set `default_action: "deny"` and list the hosts you need.
+The array order is not significant: explicit `allow` overrides the catalog, and
+explicit `deny` overrides both.
 
 ```bash
 # Offline policy evaluation; no traffic is sent.
