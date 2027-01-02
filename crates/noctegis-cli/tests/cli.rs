@@ -347,6 +347,40 @@ fn decoy_broker_issues_isolated_decoys_and_audits_without_values() {
 }
 
 #[test]
+fn decoy_broker_serves_other_clients_while_one_is_idle() {
+    let home = TempHome::new("decoy-slow-client");
+    home.init();
+
+    let socket = home.root.join("decoy.sock");
+    let child = Command::new(bin())
+        .arg("--home")
+        .arg(&home.root)
+        .args(["decoy", "serve"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn decoy broker");
+    let guard = ChildGuard(child);
+    wait_for_socket(&socket);
+
+    // An idle client would hold a serial broker for the full 2 s read timeout.
+    let idle = UnixStream::connect(&socket).expect("connect idle client");
+    thread::sleep(Duration::from_millis(50));
+
+    let started = Instant::now();
+    let response = broker_request(&socket, r#"{"app":"firefox"}"#);
+    let elapsed = started.elapsed();
+    assert_eq!(response["ok"], true, "{response}");
+    assert!(
+        elapsed < Duration::from_millis(1000),
+        "normal request was blocked by idle client ({elapsed:?})"
+    );
+
+    drop(idle);
+    guard.kill_and_wait();
+}
+
+#[test]
 fn agent_run_confines_writes_and_blocks_home_reads_and_timeouts() {
     let home = TempHome::new("agent");
     home.init();

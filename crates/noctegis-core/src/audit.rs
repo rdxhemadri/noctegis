@@ -804,6 +804,32 @@ mod tests {
     }
 
     #[test]
+    fn concurrent_appends_never_interleave_lines() {
+        let (home, dir) = temp_home("concurrent");
+        let mut threads = Vec::new();
+        for t in 0..8 {
+            let home = home.clone();
+            threads.push(std::thread::spawn(move || {
+                for i in 0..25 {
+                    append_event(&home, &event(&format!("t{t}-i{i}.example"))).unwrap();
+                }
+            }));
+        }
+        for handle in threads {
+            handle.join().unwrap();
+        }
+
+        let raw = fs::read_to_string(home.audit_path()).unwrap();
+        let lines: Vec<&str> = raw.lines().collect();
+        assert_eq!(lines.len(), 200);
+        for line in lines {
+            serde_json::from_str::<AuditEvent>(line).unwrap_or_else(|e| panic!("{e}: {line}"));
+        }
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn tail_reads_many_lines_across_chunk_boundaries() {
         let (home, dir) = temp_home("large");
         let count = 5_000;
