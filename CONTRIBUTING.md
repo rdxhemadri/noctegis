@@ -53,6 +53,10 @@ python3 scripts/generate-sbom.py --output dist/noctegis.cdx.json
 ./scripts/demo.sh                         # optional smoke tour
 ```
 
+Read [docs/REPRODUCIBLE_BUILDS.md](docs/REPRODUCIBLE_BUILDS.md) for what the
+reproducible-build and SBOM checks guarantee, captured reference outputs, and how
+downstream packagers and auditors verify a release binary.
+
 If sandbox tests fail with "Network is unreachable" errors that is expected inside the
 sandbox, but the tests themselves should report `ok`. On Ubuntu 24.04+ with AppArmor
 user-namespace restrictions, CI relaxes the restriction at runtime; locally you may
