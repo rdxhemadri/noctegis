@@ -170,6 +170,48 @@ fn init_tightens_preexisting_home_and_doctor_checks_permissions() {
 }
 
 #[test]
+fn doctor_warns_on_non_loopback_listen_and_fails_on_writable_policy() {
+    let home = TempHome::new("doctor-policy");
+    home.init();
+
+    // Non-loopback listen addresses are valid config but must be called out.
+    let policy_path = home.root.join("policy.json");
+    let mut policy: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&policy_path).unwrap()).unwrap();
+    policy["proxy"]["listen"] = serde_json::json!("0.0.0.0:8787");
+    fs::write(&policy_path, serde_json::to_string_pretty(&policy).unwrap()).unwrap();
+
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "doctor should warn, not fail: {stdout}"
+    );
+    assert!(stdout.contains("warning:"), "{stdout}");
+    assert!(stdout.contains("not a loopback address"), "{stdout}");
+    assert!(stdout.contains("--allow-non-loopback"), "{stdout}");
+
+    // A group/world-writable policy is a failure with a fix hint.
+    fs::set_permissions(&policy_path, fs::Permissions::from_mode(0o664)).unwrap();
+    let out = home.run(&["doctor"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(!out.status.success(), "{stdout}");
+    assert!(stdout.contains("home permissions: FAILED"), "{stdout}");
+    assert!(
+        stdout.contains("policy.json") && stdout.contains("group/world-writable"),
+        "{stdout}"
+    );
+
+    fs::set_permissions(&policy_path, fs::Permissions::from_mode(0o644)).unwrap();
+    let out = home.run(&["doctor"]);
+    assert!(
+        out.status.success(),
+        "{:?}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+}
+
+#[test]
 fn symlinked_home_files_are_refused() {
     use std::os::unix::fs::symlink;
 
@@ -438,6 +480,75 @@ fn agent_run_confines_writes_and_blocks_home_reads_and_timeouts() {
         "{stdout}"
     );
     assert!(events.iter().all(|e| e["kind"] != "egress"), "{stdout}");
+}
+
+#[test]
+fn audit_verify_reports_valid_chain_and_detects_tampering() {
+    let home = TempHome::new("audit-verify");
+    home.init();
+
+    // No audit events yet is a valid empty log.
+    let out = home.run(&["audit", "verify"]);
+    assert!(out.status.success(), "{out:?}");
+    assert!(
+        String::from_utf8_lossy(&out.stdout).contains("no audit events"),
+        "{out:?}"
+    );
+
+    // Generate two chained decoy issuance events.
+    for kind in ["mac", "gpu-serial"] {
+        let out = home.run(&["decoy", "get", "--app", "firefox", "--kind", kind]);
+        assert!(out.status.success(), "{out:?}");
+    }
+    let raw = home.audit_raw();
+    assert_eq!(raw.lines().count(), 2);
+    assert!(raw.lines().all(|line| {
+        line.contains("\"seq\"") && line.contains("\"prev_hash\"") && line.contains("\"hash\"")
+    }));
+
+    let out = home.run(&["audit", "verify"]);
+    assert!(out.status.success(), "{out:?}");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("audit verify: OK"), "{stdout}");
+    assert!(stdout.contains("events: 2 chained, 0 legacy"), "{stdout}");
+    assert!(stdout.contains("sequence: 1..2"), "{stdout}");
+    assert!(stdout.contains("head: "), "{stdout}");
+    assert!(stdout.contains("local consistency only"), "{stdout}");
+
+    // Simulate a rotated/archived segment starting at sequence 2.
+    let lines: Vec<&str> = raw.lines().collect();
+    fs::write(home.root.join("audit.jsonl"), format!("{}\n", lines[1])).unwrap();
+    let out = home.run(&["audit", "verify"]);
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("expected sequence 1, found 2"), "{stderr}");
+    assert!(stderr.contains("--from 2"), "{stderr}");
+
+    let out = home.run(&["audit", "verify", "--from", "2"]);
+    assert!(out.status.success(), "{out:?}");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("sequence: 2..2"), "{stdout}");
+    assert!(stdout.contains("started at sequence 2"), "{stdout}");
+
+    // Tampering with a field is detected with the line number.
+    let tampered = lines[1].replace("firefox", "chrome");
+    assert_ne!(tampered, lines[1]);
+    fs::write(home.root.join("audit.jsonl"), format!("{tampered}\n")).unwrap();
+    let out = home.run(&["audit", "verify", "--from", "2"]);
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("line 1") && stderr.contains("HMAC mismatch"),
+        "{stderr}"
+    );
+
+    // Rotating master.key warns and fails verification of the old chain.
+    let out = home.run(&["init", "--force"]);
+    assert!(out.status.success(), "{out:?}");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("previous master.key"), "{stderr}");
+    let out = home.run(&["audit", "verify", "--from", "2"]);
+    assert!(!out.status.success());
 }
 
 #[test]

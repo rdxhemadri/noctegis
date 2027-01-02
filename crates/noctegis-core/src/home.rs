@@ -11,6 +11,7 @@ use crate::policy::Policy;
 pub const POLICY_FILE: &str = "policy.json";
 pub const KEY_FILE: &str = "master.key";
 pub const AUDIT_FILE: &str = "audit.jsonl";
+pub const AUDIT_LOCK_FILE: &str = "audit.lock";
 pub const DECOY_SOCKET: &str = "decoy.sock";
 pub const WORKSPACE_DIR: &str = "workspace";
 
@@ -91,6 +92,10 @@ impl NoctegisHome {
         self.root.join(AUDIT_FILE)
     }
 
+    pub fn audit_lock_path(&self) -> PathBuf {
+        self.root.join(AUDIT_LOCK_FILE)
+    }
+
     pub fn decoy_socket_path(&self) -> PathBuf {
         self.root.join(DECOY_SOCKET)
     }
@@ -142,6 +147,7 @@ impl NoctegisHome {
             euid,
             &mut issues,
         );
+        check_not_group_or_world_writable(&self.policy_path(), "policy.json", &mut issues);
         issues
     }
 
@@ -289,6 +295,27 @@ fn check_private_mode(
     }
 }
 
+/// Group- or world-writable configuration lets other local accounts change
+/// egress/sandbox policy, so `doctor` treats it as a failure.
+fn check_not_group_or_world_writable(path: &Path, label: &str, issues: &mut Vec<String>) {
+    let meta = match fs::metadata(path) {
+        Ok(meta) => meta,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
+        Err(e) => {
+            issues.push(format!("cannot stat {label} at {}: {e}", path.display()));
+            return;
+        }
+    };
+    let mode = meta.permissions().mode() & 0o777;
+    if mode & 0o022 != 0 {
+        issues.push(format!(
+            "{label} at {} has mode {mode:04o} and is group/world-writable; remove write bits for group/other (run `chmod go-w {}`)",
+            path.display(),
+            path.display()
+        ));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -361,6 +388,20 @@ mod tests {
                 .any(|i| i.contains("audit.jsonl") && i.contains("0600")),
             "{issues:?}"
         );
+        fs::set_permissions(home.audit_path(), fs::Permissions::from_mode(0o600)).unwrap();
+
+        // A group/world-writable policy is rejected; read-only policy modes are fine.
+        fs::set_permissions(home.policy_path(), fs::Permissions::from_mode(0o664)).unwrap();
+        let issues = home.permission_issues();
+        assert!(
+            issues
+                .iter()
+                .any(|i| i.contains("policy.json") && i.contains("group/world-writable")),
+            "{issues:?}"
+        );
+        fs::set_permissions(home.policy_path(), fs::Permissions::from_mode(0o600)).unwrap();
+        assert!(home.permission_issues().is_empty());
+        fs::set_permissions(home.policy_path(), fs::Permissions::from_mode(0o644)).unwrap();
 
         let _ = fs::remove_dir_all(&dir);
     }

@@ -1,0 +1,43 @@
+title: "[Show and tell] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show what you built, tested, or learned with Noctegis. Demos, integrations,
+        hardware test rigs, sanitized test results, write-ups, and honest failure
+        reports are all welcome. Please do not post undisclosed vulnerabilities;
+        follow [SECURITY.md](https://github.com/rdxhemadri/noctegis/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you make or test?
+      description: A short description and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How can others reproduce it?
+      description: Repo link, commands, hardware/OS/kernel, and configuration. Redact secrets.
+  - type: textarea
+    id: results
+    attributes:
+      label: Results and limits
+      description: What worked, what did not, and what you would not claim yet.
+    validations:
+      required: true
+  - type: input
+    id: links
+    attributes:
+      label: Links (optional)
+      description: Repository, blog post, video, or artifact links. No referral or unrelated promo links.
+      placeholder: "https://..."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I have the right to share this material and it contains no private data or secrets.
+          required: true
+        - label: I am not presenting alpha software as independently audited or production-ready.
+          required: true

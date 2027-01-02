@@ -87,7 +87,8 @@ The full walkthrough, policy reference, broker protocol, and limitations are in 
 - [Reproducible builds and SBOM verification](docs/REPRODUCIBLE_BUILDS.md)
 - [Roadmap](ROADMAP.md)
 - [Naming and name conflicts](docs/NAMING.md)
-- [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Security policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+- [Support](SUPPORT.md) · [Community guide](docs/COMMUNITY.md) · [Contributing](CONTRIBUTING.md)
+- [Governance](GOVERNANCE.md) · [Security policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [Citation metadata](CITATION.cff)
 
 ## Help wanted
 
